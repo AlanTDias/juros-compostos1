@@ -62,7 +62,7 @@
     <meta name="twitter:image" content="https://www.excalc.com.br/og-image.png">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Simulador de Amortização Extra de Financiamento","url":"https://www.excalc.com.br/amortizacao-extra.html","description":"Veja quanto você economiza em juros e quanto tempo reduz do financiamento ao fazer uma amortização extra, reduzindo o prazo ou a parcela.","applicationCategory":"FinanceApplication","operatingSystem":"Qualquer","inLanguage":"pt-BR","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"isPartOf":{"@type":"WebSite","name":"ExCalc","url":"https://www.excalc.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.excalc.com.br/"},{"@type":"ListItem","position":2,"name":"Simulador de Amortização Extra de Financiamento","item":"https://www.excalc.com.br/amortizacao-extra.html"}]}]}</script>
     <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.min.css?v=098519a3">
+    <link rel="stylesheet" href="style.min.css?v=ec177560">
     <!-- Tailwind compilado no build (_fonte/tailwind.config.js). Vem DEPOIS do style.css, na mesma ordem em que o
          Tailwind via CDN entrava (o CDN injetava o CSS no fim do <head>), para a cascata continuar igual. -->
     <link rel="stylesheet" href="tailwind.min.css?v=3276c4e2">
@@ -103,8 +103,30 @@
         </div>
     </div>
 
-    <!-- 🧭 CABEÇALHO FIXO (todas as larguras): ☰ (só abaixo de lg) + marca ExCalc à esquerda, seletor de tema à direita.
-         As ferramentas ficam no MENU LATERAL (#menu-lateral, a partir de lg) e no drawer do celular (#mobile-drawer). -->
+    <!-- Drawer mobile (abre/fecha com hambúrguer). Fica FORA do <header>: o header tem backdrop-filter (vidro), e um
+         filtro faz o "position: fixed" de quem está dentro se prender ao tamanho do header (o menu não aparecia). -->
+    <div id="mobile-drawer" class="hidden fixed inset-0 z-[60] lg:hidden">
+        <div class="absolute inset-0 bg-gray-950/60 backdrop-blur-sm" onclick="closeMobileMenu()"></div>
+        <nav id="drawer-nav" class="absolute top-0 left-0 h-full w-72 bg-gray-800 border-r border-gray-700 overflow-y-auto space-y-2 p-4 flex flex-col">
+            <button onclick="closeMobileMenu()" class="self-end text-gray-400 hover:text-gray-100 text-2xl leading-none mb-4">✕</button>
+        </nav>
+    </div>
+
+    <!-- Corpo: no computador, MENU LATERAL da altura da tela (marca no topo) à esquerda; à direita, cabeçalho, conteúdo e rodapé -->
+    <div class="layout-app">
+    <aside id="menu-lateral" class="menu-lateral" aria-label="Ferramentas">
+        <a href="./" class="lateral-marca">
+            <img src="favicon.png?v=3" alt="" width="28" height="28">
+            <span class="topo-nome">
+                <span class="topo-titulo">ExCalc</span>
+                <span class="topo-sub">Finanças e Ferramentas</span>
+            </span>
+        </a>
+        <nav id="lateral-nav" class="lateral-nav"></nav>
+    </aside>
+    <div class="coluna-principal">
+    <!-- 🧭 CABEÇALHO FIXO: no celular, ☰ + marca à esquerda e seletor de tema à direita; no computador (lg) fica só à direita
+         do menu lateral, com o seletor de tema (a marca sobe para o topo do menu lateral). -->
     <header id="topo" class="topo w-full">
         <div class="topo-faixa">
             <button id="menu-toggle" type="button" onclick="toggleMobileMenu()" class="menu-hamb" aria-label="Abrir menu" aria-controls="mobile-drawer">
@@ -134,20 +156,6 @@
             </div>
         </div>
     </header>
-    <!-- Drawer mobile (abre/fecha com hambúrguer). Fica FORA do <header>: o header tem backdrop-filter (vidro), e um
-         filtro faz o "position: fixed" de quem está dentro se prender ao tamanho do header (o menu não aparecia). -->
-    <div id="mobile-drawer" class="hidden fixed inset-0 z-[60] lg:hidden">
-        <div class="absolute inset-0 bg-gray-950/60 backdrop-blur-sm" onclick="closeMobileMenu()"></div>
-        <nav id="drawer-nav" class="absolute top-0 left-0 h-full w-72 bg-gray-800 border-r border-gray-700 overflow-y-auto space-y-2 p-4 flex flex-col">
-            <button onclick="closeMobileMenu()" class="self-end text-gray-400 hover:text-gray-100 text-2xl leading-none mb-4">✕</button>
-        </nav>
-    </div>
-
-    <!-- Corpo: MENU LATERAL (a partir de lg, fixo ao rolar) + CONTEÚDO PRINCIPAL -->
-    <div class="layout-app">
-    <aside id="menu-lateral" class="menu-lateral" aria-label="Ferramentas">
-        <nav id="lateral-nav" class="lateral-nav"></nav>
-    </aside>
 
     <!-- 💻 CONTEÚDO PRINCIPAL -->
     <main id="conteudo" tabindex="-1" class="flex-1 min-w-0 p-4 md:p-8 space-y-6 max-w-7xl w-full mx-auto">
@@ -263,7 +271,6 @@
         </section>
 
     </main>
-    </div>
     <!-- 📄 RODAPÉ COM DIREITOS RESERVADOS E CONTADOR -->
     <footer class="w-full bg-gray-800 border-t border-gray-700 py-6 mt-8">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-400">
@@ -288,6 +295,7 @@
                     <li><a href="gerador-de-senha.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Crie senhas fortes e aleatórias</a></li>
                     <li><a href="calculadora-de-porcentagem.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Cinco cálculos de porcentagem na hora</a></li>
                     <li><a href="conversor-de-unidades.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Converta comprimento, massa, temperatura e mais</a></li>
+                    <li><a href="mapa-mental.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Crie mapas mentais e salve em arquivo</a></li>
                 </ul>
             </nav>
             <nav aria-label="Institucional" class="mb-4">
@@ -308,12 +316,14 @@
             </p>
         </div>
     </footer>
+    </div>
+    </div>
 
     <!-- 💬 Caixa de sugestões (envia por e-mail via Web3Forms; a chave fica em _fonte/paginas.json). Sem chave, o build remove o bloco. -->
 
     <!-- Scripts: só o que esta página usa. O núcleo (core.js) vem primeiro. -->
-    <script src="js/core.js?v=745cbbb1"></script>
-    <script src="js/financeiro.js?v=745cbbb1"></script>
+    <script src="js/core.js?v=8d3b44a2"></script>
+    <script src="js/financeiro.js?v=8d3b44a2"></script>
 </body>
 
 </html>

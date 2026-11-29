@@ -86,7 +86,8 @@ const abas = [
     { id: 'qrcode', nome: 'QR-Code', color: 'red', pagina: 'gerador-de-qr-code.html' },
     { id: 'senha', nome: 'Gerador de Senha', color: 'rose', pagina: 'gerador-de-senha.html' },
     { id: 'porcentagem', nome: 'Porcentagem', color: 'sky', pagina: 'calculadora-de-porcentagem.html' },
-    { id: 'unidades', nome: 'Unidades', color: 'violet', pagina: 'conversor-de-unidades.html' }
+    { id: 'unidades', nome: 'Unidades', color: 'violet', pagina: 'conversor-de-unidades.html' },
+    { id: 'mapa', nome: 'Mapa Mental', color: 'indigo', pagina: 'mapa-mental.html' }
 ];
 
 // Endereço (arquivo) da página de cada ferramenta. A fonte oficial dessa lista é o _fonte/paginas.json:
@@ -117,6 +118,7 @@ const ICONES_ABAS = {
     'senha': '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     'porcentagem': '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
     'unidades': '<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
+    'mapa': '<circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6 6.4l3.8 3.6M18 6.4l-3.8 3.6M6 17.6l3.8-3.6M18 17.6l-3.8-3.6"/>',
     'qrcode': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3"/>'
 };
 
@@ -135,7 +137,7 @@ const GRUPOS_MENU = [
     { titulo: 'Calculadoras financeiras', ids: ['juros-compostos', 'reserva', 'milhao', 'financiamento', 'veiculos', 'amortizacao', 'alugar-comprar', 'comparador', 'investimentos'] },
     { titulo: 'Trabalho', ids: ['salario-liquido', 'fgts', 'rescisao-clt'] },
     { titulo: 'Documentos e arquivos', ids: ['documentos', 'conversores', 'imagens', 'qrcode'] },
-    { titulo: 'Utilitários', ids: ['senha', 'porcentagem', 'unidades'] }
+    { titulo: 'Utilitários', ids: ['senha', 'porcentagem', 'unidades', 'mapa'] }
 ];
 
 function gruposDoMenu() {
@@ -818,6 +820,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function pausado() {
         if (document.hidden) return true;
+        const mapa = document.getElementById('mapa');
+        if (mapa && !mapa.classList.contains('hidden')) return true;
         return false;
     }
 

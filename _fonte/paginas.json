@@ -259,6 +259,16 @@
       "categoria": "UtilitiesApplication",
       "prioridade": "0.8",
       "scripts": ["utilitarios.js"]
+    },
+    {
+      "id": "mapa",
+      "arquivo": "mapa-mental.html",
+      "titulo": "Mapa Mental Online Grátis: Crie e Salve em Arquivo | ExCalc",
+      "descricao": "Crie mapas mentais online com caixas, ligações e cores por departamento. Salve e abra o mapa em arquivo no seu computador, sem cadastro.",
+      "resumo": "Crie mapas mentais e salve em arquivo.",
+      "categoria": "DesignApplication",
+      "prioridade": "0.7",
+      "scripts": ["mapa.js"]
     }
   ]
 }
