@@ -62,7 +62,7 @@
     <meta name="twitter:image" content="https://www.excalc.com.br/og-image.png">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Política de Privacidade","url":"https://www.excalc.com.br/politica-de-privacidade.html","description":"Como o ExCalc trata dados pessoais conforme a LGPD, o uso de cookies e de anúncios do Google AdSense e como desativar a publicidade personalizada.","inLanguage":"pt-BR","isPartOf":{"@type":"WebSite","name":"ExCalc","url":"https://www.excalc.com.br/"}}]}</script>
     <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.min.css?v=ec177560">
+    <link rel="stylesheet" href="style.min.css?v=977286a3">
     <!-- Tailwind compilado no build (_fonte/tailwind.config.js). Vem DEPOIS do style.css, na mesma ordem em que o
          Tailwind via CDN entrava (o CDN injetava o CSS no fim do <head>), para a cascata continuar igual. -->
     <link rel="stylesheet" href="tailwind.min.css?v=3276c4e2">
@@ -112,21 +112,14 @@
         </nav>
     </div>
 
-    <!-- Corpo: no computador, MENU LATERAL da altura da tela (marca no topo) à esquerda; à direita, cabeçalho, conteúdo e rodapé -->
+    <!-- Corpo: no computador, MENU LATERAL da altura da tela à esquerda; à direita, cabeçalho (com a marca), conteúdo e rodapé -->
     <div class="layout-app">
     <aside id="menu-lateral" class="menu-lateral" aria-label="Ferramentas">
-        <a href="./" class="lateral-marca">
-            <img src="favicon.png?v=3" alt="" width="28" height="28">
-            <span class="topo-nome">
-                <span class="topo-titulo">ExCalc</span>
-                <span class="topo-sub">Finanças e Ferramentas</span>
-            </span>
-        </a>
         <nav id="lateral-nav" class="lateral-nav"></nav>
     </aside>
     <div class="coluna-principal">
-    <!-- 🧭 CABEÇALHO FIXO: no celular, ☰ + marca à esquerda e seletor de tema à direita; no computador (lg) fica só à direita
-         do menu lateral, com o seletor de tema (a marca sobe para o topo do menu lateral). -->
+    <!-- 🧭 CABEÇALHO FIXO: marca à esquerda e seletor de tema à direita (☰ só no celular). No computador fica só à direita
+         do menu lateral. -->
     <header id="topo" class="topo w-full">
         <div class="topo-faixa">
             <button id="menu-toggle" type="button" onclick="toggleMobileMenu()" class="menu-hamb" aria-label="Abrir menu" aria-controls="mobile-drawer">

@@ -1,10 +1,10 @@
-const VERSAO = 'ba04635789';
+const VERSAO = '6cf3284ccc';
 const CACHE_ESTATICO = 'excalc-estatico-' + VERSAO;
 const CACHE_PAGINAS = 'excalc-paginas-' + VERSAO;
 const PRECACHE = [
     "/offline.html",
     "/tailwind.min.css?v=3276c4e2",
-    "/style.min.css?v=ec177560",
+    "/style.min.css?v=977286a3",
     "/js/arquivos.js?v=8d3b44a2",
     "/js/core.js?v=8d3b44a2",
     "/js/documentos.js?v=8d3b44a2",
