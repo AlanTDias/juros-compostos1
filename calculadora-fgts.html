@@ -44,6 +44,7 @@
     font-src 'self';
     connect-src 'self' https:;
     frame-src https:;
+    worker-src 'self' blob:;
 ">
     <title>Calculadora de FGTS e Multa Rescisória | ExCalc</title>
     <meta name="description" content="Calcule a multa de 40% do FGTS e o aviso prévio proporcional ao tempo de casa para saber quanto recebe na demissão sem justa causa.">
@@ -309,8 +310,8 @@
     <!-- 💬 Caixa de sugestões (envia por e-mail via Web3Forms; a chave fica em _fonte/paginas.json). Sem chave, o build remove o bloco. -->
 
     <!-- Scripts: só o que esta página usa. O núcleo (core.js) vem primeiro. -->
-    <script src="js/core.js?v=8d3b44a2"></script>
-    <script src="js/financeiro.js?v=8d3b44a2"></script>
+    <script src="js/core.js?v=1de15e6b"></script>
+    <script src="js/financeiro.js?v=1de15e6b"></script>
 </body>
 
 </html>

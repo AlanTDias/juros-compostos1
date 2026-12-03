@@ -44,6 +44,7 @@
     font-src 'self';
     connect-src 'self' https:;
     frame-src https:;
+    worker-src 'self' blob:;
 ">
     <title>Calculadora de Juros Compostos com Aporte Mensal | ExCalc</title>
     <meta name="description" content="Simule o crescimento do seu dinheiro com juros compostos e aportes mensais. Veja o total investido, os juros ganhos, o gráfico e a tabela mês a mês.">
@@ -358,8 +359,8 @@
 
     <!-- Scripts: só o que esta página usa. O núcleo (core.js) vem primeiro. -->
     <script src="js/lib/chart-4.6.2.umd.min.js"></script>
-    <script src="js/core.js?v=8d3b44a2"></script>
-    <script src="js/financeiro.js?v=8d3b44a2"></script>
+    <script src="js/core.js?v=1de15e6b"></script>
+    <script src="js/financeiro.js?v=1de15e6b"></script>
 </body>
 
 </html>

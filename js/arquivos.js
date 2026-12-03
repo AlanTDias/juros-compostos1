@@ -241,7 +241,7 @@ async function convertPdfToDocx(file, statusEl) {
         p.content.split('\n').forEach(lineText => {
             if (lineText.trim()) {
                 docParagraphs.push(new docx.Paragraph({
-                    children: [new docx.TextRun({ text: lineText, font: "Arial", size: 22 })],
+                    children: [new docx.TextRun({ text: lineText.replace(/\t/g, '    '), font: "Arial", size: 22 })],
                     spacing: { after: 120 }
                 }));
             }
@@ -252,96 +252,276 @@ async function convertPdfToDocx(file, statusEl) {
     updateStatus(statusEl, "✅ Conversão para Word (.docx) concluída!");
 }
 
-// PDF -> planilha (Excel/CSV): tenta reconstruir TABELAS, não só texto corrido. Heurística por posição:
-// agrupa os itens de texto por linha (mesmo Y, como em extractPdfPagesText) e, dentro de cada linha, abre
-// uma coluna nova em dois sinais: (1) o item é um ESPAÇO digitado como item de texto próprio — muitos
-// geradores de tabela (ex.: PDFs de sistema/governo) desenham cada célula com um `Tj` separado e preenchem
-// o vão entre colunas com um glifo de espaço "esticado" em vez de só pular a posição; nesse caso o vão
-// medido entre o fim de uma célula e o início da próxima é pequeno ou até negativo (o espaço "engole" a
-// lacuna), então SEM esse sinal a coluna nunca quebra — CONFIRMADO num PDF real de tabela de impostos do
-// IRS, onde nenhuma coluna era separada porque a lacuna real (8-14pt) ficava abaixo do limiar antigo (12pt)
-// só de posição. (2) mesmo sem espaço próprio, um salto de posição maior que PDF_GAP_COLUNA (PDFs que só
-// pulam a posição, sem desenhar espaço). Funciona bem para tabelas com colunas separadas por um desses dois
-// jeitos (a maioria dos PDFs gerados por sistema); tabelas sem NENHUM sinal de separação, ou PDFs
-// digitalizados (só imagem), não têm como ser reconstruídas — mostra aviso nesse caso.
-const PDF_GAP_COLUNA = 12;
+// PDF -> planilha/texto: reconstrói linhas e colunas pela POSIÇÃO do texto na página (não pela ordem em que o PDF
+// desenha). Passos: (1) itens de texto com posição e tamanho de fonte; (2) linhas = itens com o mesmo Y; (3) dentro da
+// linha, pedaços separados por vão maior que ~0,6 da fonte (ou 1,2 letra, para fonte fixa) ou por um espaço "esticado"
+// viram células; (4) linhas seguidas com 2+ células formam um bloco (tabela) e as colunas do bloco saem das faixas
+// verticais sem texto em (quase) nenhuma linha, então célula vazia não desloca as outras; (5) linha bem mais próxima
+// que o normal e sem número repetido é continuação da linha de cima (texto quebrado dentro da célula).
+// PDF digitalizado (só imagem) não tem texto: não há o que reconstruir.
+const PDF_ESPACO_LARGO = 0.6;
 
-async function extractPdfTableRows(file) {
+function pdfItensDaPagina(textContent) {
+    const itens = [];
+    for (const it of textContent.items) {
+        if (!it.str) continue;
+        const t = it.transform;
+        const h = Math.abs(t[3]) || Math.hypot(t[2], t[3]) || it.height || 10;
+        const x = t[4], y = t[5], w = it.width || 0;
+        if (!it.str.trim()) {
+            itens.push(w > PDF_ESPACO_LARGO * h ? { x, y, w, h, sep: true } : { x, y, w, h, esp: true });
+            continue;
+        }
+        const cw = w / Math.max(1, it.str.length);
+        const partes = it.str.split(/(\s{2,})/);
+        let pos = 0;
+        for (const p of partes) {
+            const texto = p.trim();
+            if (texto) {
+                const inicio = pos + (p.length - p.trimStart().length);
+                itens.push({ x: x + inicio * cw, y, w: texto.length * cw, h, s: texto, cw, espAntes: /^\s/.test(p), espDepois: /\s$/.test(p) });
+            } else if (p.length >= 2 && pos > 0) {
+                itens.push({ x: x + pos * cw, y, w: p.length * cw, h, sep: true });
+            }
+            pos += p.length;
+        }
+    }
+    return itens;
+}
+
+function pdfLinhasDaPagina(itens) {
+    const ordenados = itens.slice().sort((a, b) => b.y - a.y || a.x - b.x);
+    const linhas = [];
+    for (const it of ordenados) {
+        const atual = linhas[linhas.length - 1];
+        if (atual && Math.abs(atual.y - it.y) <= 0.45 * Math.min(atual.h, it.h)) atual.itens.push(it);
+        else linhas.push({ y: it.y, h: it.h, itens: [it] });
+    }
+    return linhas.map(l => {
+        l.itens.sort((a, b) => a.x - b.x);
+        const alturas = l.itens.filter(i => !i.sep).map(i => i.h).sort((a, b) => a - b);
+        l.h = alturas[Math.floor(alturas.length / 2)] || l.h;
+        l.segs = [];
+        let seg = null, espacoPendente = false;
+        for (const it of l.itens) {
+            if (it.sep) { seg = null; continue; }
+            if (it.esp) { if (seg) espacoPendente = true; continue; }
+            if (seg) {
+                const vao = it.x - seg.x1;
+                const limite = Math.max(0.6 * l.h, 1.2 * Math.max(it.cw || 0, seg.cw || 0));
+                if (vao <= limite) {
+                    const espaco = espacoPendente || seg.espDepois || it.espAntes || vao > 0.12 * l.h;
+                    seg.s += (espaco ? ' ' : '') + it.s;
+                    seg.x1 = Math.max(seg.x1, it.x + it.w);
+                    seg.cw = Math.max(seg.cw, it.cw || 0);
+                    seg.espDepois = it.espDepois;
+                    espacoPendente = false;
+                    continue;
+                }
+            }
+            seg = { x0: it.x, x1: it.x + it.w, s: it.s, cw: it.cw || 0, espDepois: it.espDepois };
+            espacoPendente = false;
+            l.segs.push(seg);
+        }
+        return l;
+    }).filter(l => l.segs.length);
+}
+
+const PDF_RODAPE = /^(p[áa]g(ina)?\.?|page)\s*\d+\s*((de|of|\/)\s*\d+)?$/i;
+const pdfEhNumero = s => /^[(\-−+]?\s*(R\$|US\$|\$|€)?\s*[-−]?\d[\d.,]*\s*%?\)?$/.test(s.trim());
+
+function pdfColunasDoBloco(linhas) {
+    // Em tabela de números, as colunas saem só das linhas de DADOS: títulos costumam ficar centralizados em cima de
+    // números alinhados à direita (não se sobrepõem) e, se entrassem na conta, cada coluna viraria duas. Os títulos
+    // depois vão para a coluna mais próxima (pdfColunaDoSeg).
+    const multi = linhas.filter(l => l.segs.length >= 2);
+    const comNumero = multi.filter(l => l.segs.some(s => pdfEhNumero(s.s)));
+    const base = comNumero.length >= 3 && comNumero.length >= 0.6 * multi.length ? comNumero : (multi.length ? multi : linhas);
+    const limiar = base.length >= 4 ? Math.max(1, Math.floor(base.length * 0.1)) : 0;
+    const marcos = [...new Set(base.flatMap(l => l.segs.flatMap(s => [s.x0, s.x1])))].sort((a, b) => a - b);
+    const faixas = [];
+    for (let i = 0; i < marcos.length - 1; i++) {
+        const a = marcos[i], b = marcos[i + 1], meio = (a + b) / 2;
+        const cobre = l => l.segs.some(s => s.x0 <= meio && s.x1 >= meio);
+        const cobertura = base.filter(cobre).length;
+        if (cobertura > limiar) {
+            const ult = faixas[faixas.length - 1];
+            if (ult && a - ult.x1 < 0.5) ult.x1 = b; else faixas.push({ x0: a, x1: b });
+        } else if (faixas.length) {
+            if (cobertura > 0 || multi.some(cobre)) faixas[faixas.length - 1].vaoTolerado = true;
+            else faixas[faixas.length - 1].vaoReal = true;
+        }
+    }
+    const sobreposicao = (s, c) => Math.max(0, Math.min(s.x1, c.x1) - Math.max(s.x0, c.x0));
+    // Um vão aberto pela tolerância (alguma linha passa por cima dele, ex.: título agrupado) só vale se alguma linha tem
+    // valor dos DOIS lados ao mesmo tempo; senão é a mesma coluna com alinhamentos diferentes (ex.: "—" à esquerda e
+    // "10" à direita) e as duas faixas voltam a ser uma.
+    for (let i = faixas.length - 2; i >= 0; i--) {
+        const esq = faixas[i], dir = faixas[i + 1];
+        if (!esq.vaoTolerado || esq.vaoReal) continue;
+        const juntos = (multi.length ? multi : base).some(l => l.segs.some(s => sobreposicao(s, esq) > 0 && sobreposicao(s, dir) === 0)
+            && l.segs.some(s => sobreposicao(s, dir) > 0 && sobreposicao(s, esq) === 0));
+        if (!juntos) { esq.x1 = dir.x1; esq.vaoTolerado = dir.vaoTolerado; esq.vaoReal = dir.vaoReal; faixas.splice(i + 1, 1); }
+    }
+    const orfaos = base.flatMap(l => l.segs).filter(s => !faixas.some(c => sobreposicao(s, c) >= 0.5 * (s.x1 - s.x0)));
+    orfaos.sort((a, b) => a.x0 - b.x0).forEach(s => {
+        const junto = faixas.find(c => c.orfa && s.x0 <= c.x1 && s.x1 >= c.x0);
+        if (junto) { junto.x0 = Math.min(junto.x0, s.x0); junto.x1 = Math.max(junto.x1, s.x1); }
+        else if (!faixas.some(c => sobreposicao(s, c) > 0)) faixas.push({ x0: s.x0, x1: s.x1, orfa: true });
+    });
+    return faixas.sort((a, b) => a.x0 - b.x0);
+}
+
+function pdfColunaDoSeg(seg, colunas) {
+    let melhor = 0, maior = -1;
+    colunas.forEach((c, i) => {
+        const sob = Math.min(seg.x1, c.x1) - Math.max(seg.x0, c.x0);
+        const nota = sob > 0 ? sob : -Math.min(Math.abs(seg.x0 - c.x1), Math.abs(c.x0 - seg.x1)) - 1e6;
+        if (nota > maior) { maior = nota; melhor = i; }
+    });
+    return melhor;
+}
+
+function pdfLinhasDoBloco(linhas) {
+    const colunas = pdfColunasDoBloco(linhas);
+    const passos = [];
+    for (let i = 1; i < linhas.length; i++) passos.push(Math.abs(linhas[i - 1].y - linhas[i].y));
+    const passoMediano = passos.length ? passos.slice().sort((a, b) => a - b)[Math.floor(passos.length / 2)] : Infinity;
+    const saida = [];
+    let anterior = null;
+    linhas.forEach(l => {
+        const celulas = new Array(colunas.length).fill('');
+        l.segs.forEach(s => {
+            const c = pdfColunaDoSeg(s, colunas);
+            celulas[c] = celulas[c] ? celulas[c] + ' ' + s.s : s.s;
+        });
+        const linhaAnterior = anterior && anterior.ultima;
+        const perto = linhaAnterior && Math.abs(linhaAnterior.y - l.y) < Math.min(1.3 * l.h, 0.8 * passoMediano);
+        const encaixa = perto && celulas.every((v, c) => !v || !anterior.celulas[c] || (!pdfEhNumero(v) && !pdfEhNumero(anterior.celulas[c])));
+        if (encaixa) {
+            celulas.forEach((v, c) => { if (v) anterior.celulas[c] = anterior.celulas[c] ? anterior.celulas[c] + ' ' + v : v; });
+            anterior.ultima = l;
+        } else {
+            anterior = { celulas, ultima: l };
+            saida.push(anterior);
+        }
+    });
+    return saida.map(r => r.celulas);
+}
+
+async function pdfLayout(file) {
     const buffer = await readFileAsArrayBuffer(file);
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
-
-    const linhas = [];
+    const paginas = [];
     for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-
-        // Agrupa itens da página em linhas (mesmo critério de Y usado na extração de texto simples). Itens
-        // vazios (largura 0, marcador interno do pdf.js entre chamadas de desenho) são ignorados por completo;
-        // itens só de espaço ENTRAM na linha (viram sinal de coluna no passo seguinte), mas não decidem quebra
-        // de linha sozinhos — só o conteúdo real move `lastY`, senão um espaço "torto" quebraria a linha errado.
-        const itensPorLinha = [];
-        let lastY = null;
-        let linhaAtual = [];
-        textContent.items.forEach(item => {
-            if (!item.str) return;
-            const ehEspaco = !item.str.trim();
-            if (!ehEspaco) {
-                if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
-                    itensPorLinha.push(linhaAtual);
-                    linhaAtual = [];
-                }
-                lastY = item.transform[5];
-            }
-            linhaAtual.push(item);
-        });
-        if (linhaAtual.length) itensPorLinha.push(linhaAtual);
-
-        itensPorLinha.forEach(itens => {
-            itens.sort((a, b) => a.transform[4] - b.transform[4]);
-            const celulas = [];
-            let celulaAtual = '';
-            let fimAnterior = null;
-            itens.forEach(item => {
-                const inicio = item.transform[4];
-                const ehEspaco = !item.str.trim();
-                if (ehEspaco) {
-                    // espaço como item próprio = fronteira de coluna garantida (não entra no texto da célula)
-                    if (celulaAtual) { celulas.push(celulaAtual.trim()); celulaAtual = ''; }
-                    fimAnterior = inicio + (item.width || 0);
-                    return;
-                }
-                if (fimAnterior !== null && (inicio - fimAnterior) > PDF_GAP_COLUNA && celulaAtual) {
-                    celulas.push(celulaAtual.trim());
-                    celulaAtual = '';
-                }
-                celulaAtual += (celulaAtual ? ' ' : '') + item.str;
-                fimAnterior = inicio + (item.width || 0);
-            });
-            if (celulaAtual) celulas.push(celulaAtual.trim());
-            if (celulas.length) linhas.push(celulas);
-        });
+        const linhas = pdfLinhasDaPagina(pdfItensDaPagina(await page.getTextContent()));
+        paginas.push({ numero: i, linhas });
     }
-    return linhas;
+    return paginas;
+}
+
+// Linhas de planilha (arrays de células) a partir do layout: tabelas viram colunas alinhadas; o resto, uma célula só
+function pdfTabelaDoLayout(paginas) {
+    const saida = [];
+    const cabecalhos = new Set();
+    paginas.forEach(({ linhas }) => {
+        const uteis = linhas.filter(l => !(l.segs.length === 1 && PDF_RODAPE.test(l.segs[0].s)));
+        let i = 0;
+        while (i < uteis.length) {
+            if (uteis[i].segs.length < 2) { saida.push([uteis[i].segs[0].s]); i++; continue; }
+            const bloco = [uteis[i]];
+            let j = i + 1;
+            const largura = () => Math.max(...bloco.flatMap(l => l.segs.map(s => s.x1))) - Math.min(...bloco.flatMap(l => l.segs.map(s => s.x0)));
+            while (j < uteis.length) {
+                const l = uteis[j];
+                if (l.segs.length >= 2) { bloco.push(l); j++; continue; }
+                const proxMulti = [uteis[j + 1], uteis[j + 2]].find(x => x && x.segs.length >= 2);
+                const seg = l.segs[0];
+                const estreita = seg.x1 - seg.x0 < 0.5 * largura();
+                if (proxMulti && estreita) { bloco.push(l); j++; continue; }
+                const colada = Math.abs(bloco[bloco.length - 1].y - l.y) < 1.3 * l.h;
+                if (estreita && colada) { bloco.push(l); j++; continue; }
+                break;
+            }
+            const linhasBloco = pdfLinhasDoBloco(bloco);
+            const assinatura = JSON.stringify(linhasBloco[0]);
+            if (cabecalhos.has(assinatura) && linhasBloco[0].every(c => !pdfEhNumero(c))) linhasBloco.shift();
+            else cabecalhos.add(assinatura);
+            saida.push(...linhasBloco);
+            i = j;
+        }
+    });
+    return saida;
+}
+
+async function extractPdfTableRows(file) {
+    return pdfTabelaDoLayout(await pdfLayout(file));
+}
+
+// Números no jeito brasileiro (1.234,56 / R$ 10,00 / 12,5% / (1.234,56)) viram números de verdade na planilha.
+// Se o documento usa o padrão americano (1,234.56) na maioria das células, segue esse padrão.
+function pdfPadraoNumerico(linhas) {
+    let br = 0, us = 0;
+    linhas.forEach(l => l.forEach(c => {
+        if (/\d,\d{1,2}(\D|$)/.test(c) || /\d\.\d{3},/.test(c)) br++;
+        else if (/\d\.\d{1,2}(\D|$)/.test(c) || /\d,\d{3}\.\d/.test(c)) us++;
+    }));
+    return us > br ? 'us' : 'br';
+}
+
+function pdfCelulaParaPlanilha(texto, padrao) {
+    const s = texto.trim();
+    const m = s.match(/^(\()?([-−+])?\s*(R\$|US\$|\$|€)?\s*([-−])?\s*(\d[\d.,]*)\s*(%)?(\))?$/);
+    if (!m || (m[1] && !m[7])) return texto;
+    let corpo = m[5];
+    const milhar = padrao === 'br' ? '.' : ',', decimal = padrao === 'br' ? ',' : '.';
+    const valido = new RegExp('^\\d{1,3}(\\' + milhar + '\\d{3})+(\\' + decimal + '\\d+)?$|^\\d+(\\' + decimal + '\\d+)?$');
+    if (!valido.test(corpo)) return texto;
+    const inteiro = corpo.split(decimal)[0].split(milhar).join('');
+    if ((inteiro.length > 1 && inteiro.startsWith('0') && !corpo.includes(decimal)) || inteiro.length > 15) return texto;
+    const casas = corpo.includes(decimal) ? corpo.split(decimal)[1].length : 0;
+    let v = Number(inteiro + (casas ? '.' + corpo.split(decimal)[1] : ''));
+    if (!isFinite(v)) return texto;
+    if (m[1] || (m[2] && m[2] !== '+') || m[4]) v = -v;
+    const mascara = casas ? '#,##0.' + '0'.repeat(casas) : (corpo.includes(milhar) ? '#,##0' : '0');
+    if (m[6]) return { t: 'n', v: v / 100, z: casas ? '0.' + '0'.repeat(casas) + '%' : '0%' };
+    if (m[3]) return { t: 'n', v, z: '"' + m[3] + '" ' + mascara };
+    return { t: 'n', v, z: mascara };
+}
+
+function pdfPlanilha(linhas) {
+    const padrao = pdfPadraoNumerico(linhas);
+    const largura = Math.max(...linhas.map(l => l.length));
+    const worksheet = XLSX.utils.aoa_to_sheet(linhas.map(l => l.map(c => c)));
+    linhas.forEach((l, r) => l.forEach((c, col) => {
+        if (!c) return;
+        const conv = pdfCelulaParaPlanilha(c, padrao);
+        if (typeof conv === 'object') worksheet[XLSX.utils.encode_cell({ r, c: col })] = conv;
+    }));
+    const larguras = new Array(largura).fill(6);
+    linhas.forEach(l => { if (l.length > 1) l.forEach((c, col) => { larguras[col] = Math.min(60, Math.max(larguras[col], String(c).length + 2)); }); });
+    worksheet['!cols'] = larguras.map(wch => ({ wch }));
+    return worksheet;
 }
 
 async function convertPdfToXlsx(file, statusEl) {
     const linhas = await extractPdfTableRows(file);
-    if (!linhas.length) throw new Error('Não encontrei texto para montar uma tabela neste PDF.');
-    const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+    if (!linhas.length) throw new Error('Não encontrei texto neste PDF (se ele for digitalizado/foto, não há texto para extrair).');
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Dados');
+    XLSX.utils.book_append_sheet(workbook, pdfPlanilha(linhas), 'Dados');
     const xlsxBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
     downloadBlob(xlsxBuffer, getBaseFileName(file.name) + ".xlsx", 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    updateStatus(statusEl, "✅ PDF convertido para Excel! As colunas são reconstruídas pelo espaçamento do texto — confira o resultado.");
+    updateStatus(statusEl, "✅ PDF convertido para Excel! As colunas são reconstruídas pela posição do texto — confira o resultado.");
 }
 
 async function convertPdfToCsv(file, statusEl) {
     const linhas = await extractPdfTableRows(file);
-    if (!linhas.length) throw new Error('Não encontrei texto para montar uma tabela neste PDF.');
-    const worksheet = XLSX.utils.aoa_to_sheet(linhas);
-    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
-    downloadBlob(csvOutput, getBaseFileName(file.name) + ".csv", 'text/csv;charset=utf-8;');
-    updateStatus(statusEl, "✅ PDF convertido para CSV! As colunas são reconstruídas pelo espaçamento do texto — confira o resultado.");
+    if (!linhas.length) throw new Error('Não encontrei texto neste PDF (se ele for digitalizado/foto, não há texto para extrair).');
+    const largura = Math.max(...linhas.map(l => l.length));
+    const csvOutput = XLSX.utils.sheet_to_csv(XLSX.utils.aoa_to_sheet(linhas.map(l => l.concat(new Array(largura - l.length).fill('')))), { FS: ';' });
+    downloadBlob('﻿' + csvOutput, getBaseFileName(file.name) + ".csv", 'text/csv;charset=utf-8;');
+    updateStatus(statusEl, "✅ PDF convertido para CSV (separado por ponto e vírgula, abre direto no Excel)! Confira o resultado.");
 }
 
 async function convertCsvToJson(file, statusEl) {
@@ -476,7 +656,20 @@ async function parseJsonFile(file) {
 
 async function readExcelWorkbook(file) {
     const buffer = await readFileAsArrayBuffer(file);
-    return XLSX.read(new Uint8Array(buffer), { type: 'array' });
+    if (getFileExtension(file.name) !== 'csv') return XLSX.read(new Uint8Array(buffer), { type: 'array' });
+    // CSV: lido como TEXTO e os números convertidos no padrão do próprio arquivo. Sem isso, o "19,90" de um CSV brasileiro
+    // (separado por ponto e vírgula, como o Excel em português salva) virava 1990: a biblioteca lia a vírgula como milhar.
+    const texto = new TextDecoder('utf-8').decode(buffer).replace(/^﻿/, '');
+    const workbook = XLSX.read(texto, { type: 'string', raw: true });
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    const linhas = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '' }).map(l => l.map(c => String(c)));
+    const padrao = pdfPadraoNumerico(linhas);
+    linhas.forEach((l, r) => l.forEach((c, col) => {
+        if (!c) return;
+        const conv = pdfCelulaParaPlanilha(c, padrao);
+        if (typeof conv === 'object') worksheet[XLSX.utils.encode_cell({ r, c: col })] = conv;
+    }));
+    return workbook;
 }
 
 // CORREÇÃO DE SEGURANÇA: monta a tabela HTML célula a célula com escapeHtml,
@@ -496,39 +689,11 @@ function sheetToSafeHtmlTable(worksheet) {
 }
 
 async function extractPdfPagesText(file) {
-    const buffer = await readFileAsArrayBuffer(file);
-    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false }).promise;
-
-    const pages = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const textContent = await page.getTextContent();
-
-        let lastY = null;
-        let pageLines = [];
-        let currentLine = "";
-
-        // Itens vazios (marcador interno do pdf.js entre chamadas de desenho, largura 0) são ignorados por
-        // completo; itens só de espaço entram no texto normalmente, mas não decidem quebra de linha nem
-        // movem `lastY` sozinhos — só conteúdo real faz isso (mesma guarda de extractPdfTableRows, sem ela
-        // um espaço com Y "torto" quebrava a linha no lugar errado e bagunçava a ordem do texto extraído).
-        textContent.items.forEach(item => {
-            if (!item.str) return;
-            const ehEspaco = !item.str.trim();
-            if (!ehEspaco) {
-                if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
-                    pageLines.push(currentLine);
-                    currentLine = "";
-                }
-                lastY = item.transform[5];
-            }
-            currentLine += item.str + " ";
-        });
-        if (currentLine) pageLines.push(currentLine);
-
-        pages.push({ pageNumber: i, content: pageLines.join('\n') });
-    }
-    return pages;
+    const paginas = await pdfLayout(file);
+    return paginas.map(p => ({
+        pageNumber: p.numero,
+        content: p.linhas.filter(l => !(l.segs.length === 1 && PDF_RODAPE.test(l.segs[0].s))).map(l => l.segs.map(s => s.s).join('\t')).join('\n')
+    }));
 }
 
 async function exportHtmlToPdf(htmlMarkup, originalFileName, statusEl) {
