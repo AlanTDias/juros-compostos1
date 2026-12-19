@@ -545,24 +545,52 @@ function diasAvisoPrevio(mesesDeCasa) {
     return Math.min(90, 30 + 3 * Math.floor(mesesDeCasa / 12));
 }
 
-// 10. Cálculo Rescisão e FGTS
+// 10. Cálculo Rescisão e FGTS (demissão sem justa causa)
+// A multa de 40% incide sobre TODOS os depósitos do contrato (Lei 8.036/90, art. 18 §1º), inclusive os já sacados,
+// e sobre o FGTS do aviso prévio indenizado. Sem saldo informado, estima os depósitos: 8% do salário por mês,
+// mais 13º (1/12) e 1/3 de férias (1/36) por mês trabalhado, sem a correção (TR + 3% a.a.).
+function depositosFgtsEstimados(salario, meses) {
+    return 0.08 * salario * meses * (1 + 1 / 12 + 1 / 36);
+}
+
 function calculateFGTS() {
-    let salario = getVal('fgts-salario');
-    let saldoFgts = getVal('fgts-saldo');
+    const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const salario = getVal('fgts-salario');
+    const saldoInformado = getVal('fgts-saldo');
+    const sacado = document.getElementById('fgts-sacado') ? getVal('fgts-sacado') : 0;
+    const meses = Math.max(0, parseInt(document.getElementById('fgts-meses').value) || 0);
 
-    let meses = Math.max(0, parseInt(document.getElementById('fgts-meses').value) || 0);
+    const estimado = depositosFgtsEstimados(salario, meses);
+    const usaEstimativa = saldoInformado <= 0 && sacado <= 0;
+    const saldoFgts = usaEstimativa ? estimado : saldoInformado;
 
-    let multaFgts = saldoFgts * 0.40;
     const diasAviso = diasAvisoPrevio(meses);
-    let avisoPrevio = (salario / 30) * diasAviso;
-    let totalRescisao = saldoFgts + multaFgts + avisoPrevio;
+    const avisoPrevio = (salario / 30) * diasAviso;
+    const depositoAviso = avisoPrevio * 0.08;
+    const baseMulta = saldoFgts + sacado + depositoAviso;
+    const multaFgts = baseMulta * 0.40;
+    const totalRescisao = saldoFgts + depositoAviso + multaFgts + avisoPrevio;
 
-    document.getElementById('fgts-res-saldo').innerText = saldoFgts.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    document.getElementById('fgts-res-multa').innerText = multaFgts.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    document.getElementById('fgts-res-aviso').innerText = avisoPrevio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('fgts-res-saldo').innerText = brl(saldoFgts);
+    const tipoEl = document.getElementById('fgts-res-saldo-tipo');
+    if (tipoEl) tipoEl.innerText = usaEstimativa ? ' (estimado)' : '';
+    const depAvisoEl = document.getElementById('fgts-res-deposito-aviso');
+    if (depAvisoEl) depAvisoEl.innerText = brl(depositoAviso);
+    document.getElementById('fgts-res-multa').innerText = brl(multaFgts);
+    const baseEl = document.getElementById('fgts-res-multa-base');
+    if (baseEl) baseEl.innerText = `sobre ${brl(baseMulta)} depositados`;
+    document.getElementById('fgts-res-aviso').innerText = brl(avisoPrevio);
     const fgtsDiasEl = document.getElementById('fgts-res-aviso-dias');
     if (fgtsDiasEl) fgtsDiasEl.innerText = ` (${diasAviso} dias)`;
-    document.getElementById('fgts-res-total').innerText = totalRescisao.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('fgts-res-total').innerText = brl(totalRescisao);
+
+    // saldo + sacado muito abaixo do esperado: provavelmente faltou informar saques (a multa conta tudo o que foi depositado)
+    const alerta = document.getElementById('fgts-res-alerta');
+    if (alerta) {
+        const baixo = !usaEstimativa && salario > 0 && meses > 0 && (saldoInformado + sacado) < estimado * 0.5;
+        alerta.classList.toggle('hidden', !baixo);
+        if (baixo) alerta.innerText = `O saldo informado está bem abaixo do esperado: com esse salário e esse tempo, os depósitos ficariam perto de ${brl(estimado)}, e a multa perto de ${brl((estimado + depositoAviso) * 0.4)}. Se houve saques, informe o valor sacado: a multa de 40% conta todos os depósitos do contrato. Confira no extrato do app FGTS.`;
+    }
 }
 
 // 11. Calculadora de Rescisão CLT

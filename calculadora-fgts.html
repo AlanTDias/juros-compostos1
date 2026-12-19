@@ -62,10 +62,10 @@
     <meta name="twitter:image" content="https://www.excalc.com.br/og-image.png">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Calculadora de FGTS e Multa Rescisória","url":"https://www.excalc.com.br/calculadora-fgts.html","description":"Calcule a multa de 40% do FGTS e o aviso prévio proporcional ao tempo de casa para saber quanto recebe na demissão sem justa causa.","applicationCategory":"FinanceApplication","operatingSystem":"Qualquer","inLanguage":"pt-BR","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"isPartOf":{"@type":"WebSite","name":"ExCalc","url":"https://www.excalc.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.excalc.com.br/"},{"@type":"ListItem","position":2,"name":"Calculadora de FGTS e Multa Rescisória","item":"https://www.excalc.com.br/calculadora-fgts.html"}]}]}</script>
     <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.min.css?v=be97ea97">
+    <link rel="stylesheet" href="style.min.css?v=fb5511b4">
     <!-- Tailwind compilado no build (_fonte/tailwind.config.js). Vem DEPOIS do style.css, na mesma ordem em que o
          Tailwind via CDN entrava (o CDN injetava o CSS no fim do <head>), para a cascata continuar igual. -->
-    <link rel="stylesheet" href="tailwind.min.css?v=fd54b92b">
+    <link rel="stylesheet" href="tailwind.min.css?v=965bbcf3">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396895814435111" crossorigin="anonymous"></script>
 </head>
 
@@ -163,8 +163,14 @@
                         <input type="text" id="fgts-salario" value="0" class="input-moeda w-full bg-gray-700 rounded p-2 mt-1 outline-none">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium">Saldo Atual na Conta do FGTS (R$)</label>
+                        <label class="block text-sm font-medium">Saldo do FGTS deste emprego (R$)</label>
                         <input type="text" id="fgts-saldo" value="0" class="input-moeda w-full bg-gray-700 rounded p-2 mt-1 outline-none">
+                        <p class="text-[11px] text-gray-400 mt-1">Veja no app FGTS, na conta desta empresa. Deixe 0 para estimarmos pelo salário e pelo tempo.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Valor já sacado deste emprego (R$)</label>
+                        <input type="text" id="fgts-sacado" value="0" class="input-moeda w-full bg-gray-700 rounded p-2 mt-1 outline-none">
+                        <p class="text-[11px] text-gray-400 mt-1">Saque-aniversário, compra de imóvel etc. A multa de 40% também conta o que já foi sacado.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium">Tempo Trabalhado na Empresa (Meses)</label>
@@ -176,11 +182,15 @@
                     <h3 class="text-lg font-semibold text-emerald-300">Resumo dos Valores Rescisórios</h3>
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between border-b border-gray-700 pb-2">
-                            <span class="text-gray-400">Saldo Total do FGTS:</span>
+                            <span class="text-gray-400">Saldo do FGTS<span id="fgts-res-saldo-tipo"></span>:</span>
                             <span id="fgts-res-saldo" class="font-bold text-white">R$ 0,00</span>
                         </div>
                         <div class="flex justify-between border-b border-gray-700 pb-2">
-                            <span class="text-gray-400">Multa Rescisória (40%):</span>
+                            <span class="text-gray-400">FGTS sobre o aviso prévio (8%):</span>
+                            <span id="fgts-res-deposito-aviso" class="font-bold text-white">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-700 pb-2">
+                            <span class="text-gray-400">Multa Rescisória (40%)<span id="fgts-res-multa-base" class="block text-[11px]"></span></span>
                             <span id="fgts-res-multa" class="font-bold text-emerald-400">R$ 0,00</span>
                         </div>
                         <div class="flex justify-between border-b border-gray-700 pb-2">
@@ -188,9 +198,11 @@
                             <span id="fgts-res-aviso" class="font-bold text-white">R$ 0,00</span>
                         </div>
                         <div class="flex justify-between pt-1">
-                            <span class="text-gray-200 font-bold">Total Estimado a Receber:</span>
+                            <span class="text-gray-200 font-bold">Total (FGTS + multa + aviso):</span>
                             <span id="fgts-res-total" class="text-lg md:text-xl font-extrabold text-emerald-300">R$ 0,00</span>
                         </div>
+                        <p id="fgts-res-alerta" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2"></p>
+                        <p class="text-[11px] text-gray-400">Demissão sem justa causa. Saldo de salário, 13º e férias proporcionais ficam na <a href="rescisao-clt.html" class="text-emerald-400 underline underline-offset-2">calculadora de Rescisão CLT</a>. Quem aderiu ao saque-aniversário recebe a multa, mas não saca o saldo.</p>
                     </div>
                 </div>
             </div>
@@ -310,8 +322,8 @@
     <!-- 💬 Caixa de sugestões (envia por e-mail via Web3Forms; a chave fica em _fonte/paginas.json). Sem chave, o build remove o bloco. -->
 
     <!-- Scripts: só o que esta página usa. O núcleo (core.js) vem primeiro. -->
-    <script src="js/core.js?v=c584cd0d"></script>
-    <script src="js/financeiro.js?v=c584cd0d"></script>
+    <script src="js/core.js?v=1cb78305"></script>
+    <script src="js/financeiro.js?v=1cb78305"></script>
 </body>
 
 </html>

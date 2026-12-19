@@ -3,7 +3,7 @@
   "nomeDoSite": "ExCalc",
   "sugestoes": { "accessKey": "" },
   "legaisAtualizadosEm": "2026-12-03",
-  "contato": { "email": "contato@excalc.com.br", "responsavel": "Alan Dias, desenvolvedor independente" },
+  "contato": { "email": "contato@excalc.com.br", "responsavel": "um desenvolvedor independente" },
   "offline": {
     "id": "offline",
     "arquivo": "offline.html",

@@ -560,6 +560,7 @@ html[data-tema="claro"] .text-red-400,
 html[data-tema="claro"] .text-red-500 { color: #B91C1C; }
 html[data-tema="claro"] .text-yellow-400,
 html[data-tema="claro"] .text-amber-400 { color: #B45309; }
+html[data-tema="claro"] .text-amber-300 { color: #92400E; }
 html[data-tema="claro"] .text-green-400 { color: #15803D; }
 html[data-tema="claro"] .text-orange-400 { color: #C2410C; }
 html[data-tema="claro"] .text-rose-400,
