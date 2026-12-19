@@ -21,12 +21,11 @@
             var n = navigator;
             if ((n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2)) document.documentElement.classList.add('sem-blur');
         } catch (e) { }
-        // Entrada animada (.anim/.ativo, ver style.css): marca o <html> para a animação rodar, exceto com
-        // "reduzir movimento" ou aparelho fraco (classe sem-blur, já calculada acima). Timeout de segurança:
-        // se algo impedir o JS de remover a classe depois (core.js), ela some sozinha em 4s.
+        // Entrada animada (.anim/.ativo, ver style.css): marca o <html> para a animação rodar, inclusive com
+        // "reduzir movimento" ligado (decisão do dono); só fica de fora em aparelho fraco (classe sem-blur).
+        // Timeout de segurança: se algo impedir o JS de remover a classe depois (core.js), ela some sozinha em 4s.
         try {
-            var reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduzMov && !document.documentElement.classList.contains('sem-blur')) {
+            if (!document.documentElement.classList.contains('sem-blur')) {
                 document.documentElement.classList.add('entrada');
                 setTimeout(function () { document.documentElement.classList.remove('entrada'); }, 4000);
             }

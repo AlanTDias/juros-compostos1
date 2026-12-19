@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.excalc.com.br/sitemap.xml
+Sitemap: https://www.excalc.com.br/blog/sitemap.xml

@@ -718,11 +718,6 @@ html.sem-blur .tema-thumb {
     backdrop-filter: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .tema-thumb { transition: none; }
-    .tema-switch.esticando .tema-thumb { animation: none; }
-}
-
 @media print {
     .tema-switch {
         display: none;
@@ -809,17 +804,6 @@ html.sem-blur .tema-thumb {
 }
 
 :root {
-}
-
-
-/* Respeita preferência do usuário por menos movimento */
-
-@media (prefers-reduced-motion: reduce) {
-    * {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-    }
 }
 
 /* ---------- Acessibilidade: link "Pular para o conteúdo" (aparece ao navegar com o teclado) ---------- */
@@ -1182,16 +1166,6 @@ button.start-btn {
 
 .start-btn:active {
     transform: translateY(0) scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .start-btn,
-    .start-btn .text,
-    .start-btn .btn-icon,
-    .start-btn .svg,
-    .start-btn .circle-overlay {
-        transition-duration: 0.01ms;
-    }
 }
 
 /* ---------- Tema CLARO: mais transparência (menu, rodapé, tiles, campos e menu lateral do celular) ---------- */
@@ -1869,29 +1843,6 @@ html.entrada .anim.ativo {
 }
 
 /* ---------- Respeito a acessibilidade/desempenho ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .fundo-brilho,
-    .fundo-brilho-a,
-    .fundo-brilho-b,
-    html:not([data-tema]) body::before,
-    html[data-tema="claro"] body::before,
-    .hero-orbita .anel,
-    .hero-orbita .nucleo {
-        animation: none !important;
-    }
-
-    html.entrada .anim {
-        opacity: 1 !important;
-        transform: none !important;
-        filter: none !important;
-    }
-
-    html.entrada .anim.ativo {
-        animation: none !important;
-    }
-}
 
 html.sem-blur .fundo-brilho,
 html[data-reduzir-transparencia] .fundo-brilho {
@@ -2852,3 +2803,34 @@ html .shadow-lg:not(#doc-printable-area *):not(.mapa *):not(.absolute):not(.fixe
         z-index: 1;
     }
 }
+
+/* ==========================================
+   Blog (/blog/): texto dos artigos, cartões e agenda interna. Cores pelas variáveis do tema (escuro e claro).
+   ========================================== */
+.artigo { color: rgb(var(--gray-300)); font-size: 1rem; line-height: 1.75; }
+.artigo > * + * { margin-top: 1rem; }
+.artigo h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.3rem; font-weight: 700; line-height: 1.3; color: rgb(var(--gray-50)); margin-top: 2rem; }
+.artigo h3 { font-size: 1.05rem; font-weight: 700; color: rgb(var(--gray-100)); margin-top: 1.5rem; }
+.artigo strong { color: rgb(var(--gray-100)); font-weight: 600; }
+.artigo a { color: rgb(var(--emerald-400)); text-decoration: underline; text-underline-offset: 2px; }
+.artigo ul, .artigo ol { padding-left: 1.4rem; }
+.artigo ul { list-style: disc; }
+.artigo ol { list-style: decimal; }
+.artigo li + li { margin-top: .4rem; }
+.artigo li::marker { color: rgb(var(--emerald-400)); }
+.artigo blockquote { border-left: 3px solid rgb(var(--emerald-400)); padding: .25rem 0 .25rem 1rem; color: rgb(var(--gray-200)); }
+.artigo table { width: 100%; border-collapse: collapse; font-size: .9rem; display: block; overflow-x: auto; }
+.artigo th, .artigo td { border: 1px solid rgb(var(--gray-700)); padding: .45rem .7rem; text-align: left; white-space: nowrap; }
+.artigo th { color: rgb(var(--gray-100)); background: rgb(var(--gray-700) / .35); font-weight: 600; }
+.artigo td { font-variant-numeric: tabular-nums; }
+.artigo .artigo-aviso { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgb(var(--gray-700)); font-size: .8rem; color: rgb(var(--gray-400)); }
+.blog-tipo { color: rgb(var(--emerald-400)); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.blog-cartao { transition: border-color .2s, transform .2s; }
+.blog-cartao:hover { border-color: rgb(var(--emerald-400) / .6); transform: translateY(-2px); }
+.agenda-blog { list-style: none; padding: 0; margin: .5rem 0 0; }
+.agenda-blog li { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: baseline; padding: .45rem 0; border-bottom: 1px solid rgb(var(--gray-700)); font-size: .9rem; }
+.agenda-blog .agenda-data { font-family: 'JetBrains Mono', monospace; color: rgb(var(--gray-400)); min-width: 7.5rem; }
+.agenda-blog .agenda-st { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: rgb(var(--gray-400)); min-width: 4.5rem; }
+.agenda-blog li.no-ar .agenda-st { color: rgb(var(--emerald-400)); }
+.agenda-blog a { color: rgb(var(--gray-100)); }
+.agenda-blog a:hover { color: rgb(var(--emerald-400)); text-decoration: underline; }

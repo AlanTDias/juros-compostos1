@@ -1,0 +1,71 @@
+# Monta o site (com o blog) e publica no GitHub Pages.
+# Roda a cada push na main e todo dia às 9h de Brasília (12:00 UTC), que é quando os artigos
+# agendados (_fonte/blog/posts/AAAA-MM-DD-*.html) entram no ar. O Pages precisa estar com
+# "Source: GitHub Actions" (build_type = workflow).
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit do _fonte/blog/publicados.txt (mantém o agendamento ativo)
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar o Tailwind do build
+        run: npm ci --prefix _fonte
+
+      - name: Montar o site e o blog
+        run: node _fonte/build.js
+
+      - name: Registrar artigos publicados
+        run: |
+          if [ -n "$(git status --porcelain -- _fonte/blog/publicados.txt)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add _fonte/blog/publicados.txt
+            git commit -m "Blog: registra artigos publicados em $(TZ=America/Sao_Paulo date +%d/%m/%Y)"
+            git push || echo "::warning::Não consegui enviar o publicados.txt; o deploy segue normalmente."
+          fi
+
+      - name: Separar só os arquivos do site
+        run: |
+          mkdir _site
+          for item in * .well-known; do
+            [ -e "$item" ] || continue
+            case "$item" in
+              _fonte|_site|node_modules|*.md) continue ;;
+              *.txt) [ "$item" = "ads.txt" ] || [ "$item" = "robots.txt" ] || continue ;;
+            esac
+            cp -r "$item" _site/
+          done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -20,12 +20,11 @@
             var n = navigator;
             if ((n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2)) document.documentElement.classList.add('sem-blur');
         } catch (e) { }
-        // Entrada animada (.anim/.ativo, ver style.css): marca o <html> para a animação rodar, exceto com
-        // "reduzir movimento" ou aparelho fraco (classe sem-blur, já calculada acima). Timeout de segurança:
-        // se algo impedir o JS de remover a classe depois (core.js), ela some sozinha em 4s.
+        // Entrada animada (.anim/.ativo, ver style.css): marca o <html> para a animação rodar, inclusive com
+        // "reduzir movimento" ligado (decisão do dono); só fica de fora em aparelho fraco (classe sem-blur).
+        // Timeout de segurança: se algo impedir o JS de remover a classe depois (core.js), ela some sozinha em 4s.
         try {
-            var reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduzMov && !document.documentElement.classList.contains('sem-blur')) {
+            if (!document.documentElement.classList.contains('sem-blur')) {
                 document.documentElement.classList.add('entrada');
                 setTimeout(function () { document.documentElement.classList.remove('entrada'); }, 4000);
             }
@@ -63,10 +62,10 @@
     <meta name="twitter:image" content="https://www.excalc.com.br/og-image.png">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.excalc.com.br/#site","name":"ExCalc","alternateName":["ExCalc Finanças e Ferramentas","excalc.com.br"],"url":"https://www.excalc.com.br/","inLanguage":"pt-BR","description":"Calculadoras financeiras (juros compostos, salário líquido, financiamento), conversores de arquivos, ferramentas de PDF e utilitários grátis, sem cadastro.","publisher":{"@id":"https://www.excalc.com.br/#organizacao"}},{"@type":"Organization","@id":"https://www.excalc.com.br/#organizacao","name":"ExCalc","url":"https://www.excalc.com.br/","logo":{"@type":"ImageObject","url":"https://www.excalc.com.br/icones/icone-512.png","width":512,"height":512},"email":"contato@excalc.com.br"}]}</script>
     <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.min.css?v=977286a3">
+    <link rel="stylesheet" href="style.min.css?v=be97ea97">
     <!-- Tailwind compilado no build (_fonte/tailwind.config.js). Vem DEPOIS do style.css, na mesma ordem em que o
          Tailwind via CDN entrava (o CDN injetava o CSS no fim do <head>), para a cascata continuar igual. -->
-    <link rel="stylesheet" href="tailwind.min.css?v=3276c4e2">
+    <link rel="stylesheet" href="tailwind.min.css?v=fd54b92b">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7396895814435111" crossorigin="anonymous"></script>
 </head>
 
@@ -533,6 +532,28 @@
         </a>
     </div>
 </section>
+
+<section aria-labelledby="do-blog" class="mt-6">
+    <h2 id="do-blog" class="text-lg font-bold text-emerald-400 mb-3">Do blog</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <a href="/blog/reserva-de-emergencia-quanto-guardar/" class="blog-cartao flex flex-col gap-2 bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+            <span class="text-[11px] text-gray-400"><span class="blog-tipo">Dica</span> · 4 min de leitura</span>
+            <span class="font-semibold text-gray-100 leading-snug">Reserva de emergência: quanto guardar e onde deixar o dinheiro</span>
+            <span class="text-xs text-gray-400">Quantos meses de gastos guardar, como montar a reserva aos poucos e onde aplicar para o dinheiro render sem perder a liquidez quando o imprevisto chegar.</span>
+        </a>
+        <a href="/blog/regra-do-72/" class="blog-cartao flex flex-col gap-2 bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+            <span class="text-[11px] text-gray-400"><span class="blog-tipo">Curiosidade</span> · 4 min de leitura</span>
+            <span class="font-semibold text-gray-100 leading-snug">Regra do 72: descubra de cabeça quando seu dinheiro dobra</span>
+            <span class="text-xs text-gray-400">Uma divisão simples mostra em quantos anos um investimento dobra de valor, ou em quanto tempo a inflação corta seu poder de compra pela metade.</span>
+        </a>
+        <a href="/blog/a-vista-ou-parcelado/" class="blog-cartao flex flex-col gap-2 bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+            <span class="text-[11px] text-gray-400"><span class="blog-tipo">Dica</span> · 4 min de leitura</span>
+            <span class="font-semibold text-gray-100 leading-snug">À vista com desconto ou parcelado sem juros? Como decidir</span>
+            <span class="text-xs text-gray-400">&quot;Sem juros&quot; nem sempre é sem custo. Veja como comparar o desconto à vista com o parcelamento usando a taxa que o seu dinheiro rende.</span>
+        </a>
+    </div>
+    <p class="mt-3"><a href="/blog/" class="text-sm text-emerald-400 underline underline-offset-2">Ver todos os artigos do blog</a></p>
+</section>
 </section>
 
     </main>
@@ -566,6 +587,7 @@
             <nav aria-label="Institucional" class="mb-4">
                 <ul class="rodape-institucional flex flex-wrap justify-center gap-x-1 gap-y-1 text-gray-300">
                     <li><a href="./" class="hover:text-emerald-400 underline-offset-2 hover:underline">Início</a></li>
+                    <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="/blog/" class="hover:text-emerald-400 underline-offset-2 hover:underline">Blog</a></li>
                     <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="sobre.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Sobre</a></li>
                     <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="contato.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Contato</a></li>
                     <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="politica-de-privacidade.html" class="hover:text-emerald-400 underline-offset-2 hover:underline">Política de Privacidade</a></li>
@@ -588,9 +610,9 @@
 
     <!-- Scripts: só o que esta página usa. O núcleo (core.js) vem primeiro. -->
     <script src="js/lib/chart-4.6.2.umd.min.js"></script>
-    <script src="js/core.js?v=1de15e6b"></script>
-    <script src="js/indicadores.js?v=1de15e6b"></script>
-    <script src="js/mercado.js?v=1de15e6b"></script>
+    <script src="js/core.js?v=c584cd0d"></script>
+    <script src="js/indicadores.js?v=c584cd0d"></script>
+    <script src="js/mercado.js?v=c584cd0d"></script>
 </body>
 
 </html>

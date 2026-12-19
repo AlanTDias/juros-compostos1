@@ -15,6 +15,7 @@ module.exports = {
         path.join(raiz, '_fonte/base.html'),
         path.join(raiz, '_fonte/conteudo/*.html'),
         path.join(raiz, '_fonte/build.js'),
+        path.join(raiz, '_fonte/blog.js'),
         path.join(raiz, 'js/*.js')
     ],
     theme: {

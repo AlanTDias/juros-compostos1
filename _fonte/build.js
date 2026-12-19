@@ -1,6 +1,8 @@
 // Gera as páginas do site a partir de _fonte/base.html + _fonte/conteudo/*.html + _fonte/paginas.json.
 //
-// Uso (na pasta do site):   node _fonte/build.js
+// Uso (na pasta do site):   node _fonte/build.js            (blog: só artigos com data até hoje, horário de Brasília)
+//                           node _fonte/build.js --todos    (prévia local do blog com todos os artigos)
+//                           node _fonte/build.js --data=AAAA-MM-DD   (simula o blog em outra data)
 //
 // O que ele faz:
 //   - monta uma página HTML por ferramenta (título, descrição, canonical, Open Graph, JSON-LD, scripts só do que a página usa);
@@ -34,6 +36,11 @@ const config = JSON.parse(lerArq(path.join(__dirname, 'paginas.json')));
 const base = lerArq(path.join(__dirname, 'base.html'));
 const paginas = config.paginas;
 const problemas = [];
+// Blog (_fonte/blog.js): artigos em _fonte/blog/posts; só entram os que já chegaram na data (Brasília)
+const blog = require('./blog');
+const opBlog = blog.opcoes(process.argv.slice(2));
+const postsBlog = blog.lerPosts(path.join(__dirname, 'blog', 'posts'), paginas, problemas);
+const blogNoAr = postsBlog.filter(p => opBlog.todos || p.data <= opBlog.hoje).sort((a, b) => b.data.localeCompare(a.data) || b.slug.localeCompare(a.slug));
 // o esqueleto precisa ter todos os marcadores (se um sumir, a página sai sem scripts/rodapé e ninguém percebe)
 for (const m of ['{{TITLE}}', '{{META}}', '{{ABA}}', '{{SUGESTOES_KEY}}', '{{RODAPE_LINKS}}', '{{SCRIPTS}}', '{{CONTEUDO}}']) {
     if (!base.includes(m)) problemas.push('base.html perdeu o marcador ' + m);
@@ -107,6 +114,7 @@ ${paginas.filter(p => p.id !== 'home').map(p => `                    <li><a href
             <nav aria-label="Institucional" class="mb-4">
                 <ul class="rodape-institucional flex flex-wrap justify-center gap-x-1 gap-y-1 text-gray-300">
                     <li><a href="./" class="hover:text-emerald-400 underline-offset-2 hover:underline">Início</a></li>
+                    <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="/blog/" class="hover:text-emerald-400 underline-offset-2 hover:underline">Blog</a></li>
 ${institucionais.map((p, i) => `                    <li><span aria-hidden="true" class="mx-1 text-gray-500">|</span><a href="${p.arquivo}" class="hover:text-emerald-400 underline-offset-2 hover:underline">${esc(p.rotulo)}</a></li>`).join('\n')}
                 </ul>
             </nav>`;
@@ -124,6 +132,19 @@ if (!contato.email) problemas.push('paginas.json: "contato.email" está vazio (C
 if (!contato.responsavel) problemas.push('paginas.json: "contato.responsavel" está vazio (a página Sobre não diz quem mantém o site)');
 if (!temFormulario) console.log('Aviso: "sugestoes.accessKey" vazio no paginas.json — formulário de contato/sugestões escondido (só o e-mail aparece).');
 
+const blocoBlogHome = blogNoAr.length ? `
+<section aria-labelledby="do-blog" class="mt-6">
+    <h2 id="do-blog" class="text-lg font-bold text-emerald-400 mb-3">Do blog</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+${blogNoAr.slice(0, 3).map(p => `        <a href="/blog/${p.slug}/" class="blog-cartao flex flex-col gap-2 bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+            <span class="text-[11px] text-gray-400"><span class="blog-tipo">${esc(p.tipo)}</span> · ${p.min} min de leitura</span>
+            <span class="font-semibold text-gray-100 leading-snug">${esc(p.titulo)}</span>
+            <span class="text-xs text-gray-400">${esc(p.descricao)}</span>
+        </a>`).join('\n')}
+    </div>
+    <p class="mt-3"><a href="/blog/" class="text-sm text-emerald-400 underline underline-offset-2">Ver todos os artigos do blog</a></p>
+</section>
+` : '';
 const cartoesHome = `
 <section aria-labelledby="todas-ferramentas" class="mt-2">
     <h2 id="todas-ferramentas" class="text-lg font-bold text-emerald-400 mb-3">Todas as ferramentas</h2>
@@ -137,7 +158,7 @@ ${paginas.filter(p => p.id !== 'home').map(p => `        <a href="${p.arquivo}" 
         </a>`).join('\n')}
     </div>
 </section>
-`;
+${blocoBlogHome}`;
 
 function jsonLd(p) {
     const url = urlDa(p);
@@ -232,7 +253,7 @@ for (const p of todasAsPaginas) {
         conteudo = conteudo
             .replace(/\{\{CONTATO_EMAIL_BLOCO\}\}/g, () => blocoEmail)
             .replace(/\{\{RESPONSAVEL\}\}/g, () => nomeResponsavel)
-            .replace(/\{\{ATUALIZADO_EM\}\}/g, () => hoje.split('-').reverse().join('/'));
+            .replace(/\{\{ATUALIZADO_EM\}\}/g, () => (config.legaisAtualizadosEm || hoje).split('-').reverse().join('/'));
     }
 
     if (p.titulo.length > 70) problemas.push(`${p.id}: título com ${p.titulo.length} caracteres (ideal até ~60-70)`);
@@ -257,6 +278,26 @@ for (const p of todasAsPaginas) {
     htmlGerado.update(pagina);
 }
 
+// ---------- blog: /blog/, artigos, agenda interna e feed (mesmo esqueleto das outras páginas) ----------
+const resultadoBlog = blog.gerar({
+    raiz, dominio: config.dominio, esc, problemas, posts: postsBlog, ...opBlog,
+    montarPagina(gravar, rel, { titulo, meta, conteudo }) {
+        const pagina = tratarFormulario(baseComCss)
+            .replace('{{TITLE}}', esc(titulo))
+            .replace('{{META}}', () => meta)
+            .replace('{{ABA}}', 'blog')
+            .replace('{{SUGESTOES_KEY}}', esc((config.sugestoes && config.sugestoes.accessKey) || ''))
+            .replace('{{RODAPE_LINKS}}', linksRodape)
+            .replace('{{SCRIPTS}}', scriptsDa({ id: 'blog' }))
+            .replace('{{CONTEUDO}}', () => conteudo);
+        const sobra = pagina.match(/\{\{[A-Z_]+\}\}/);
+        if (sobra) problemas.push(`blog/${rel}: marcador sem substituir ${sobra[0]}`);
+        if ((conteudo.match(/<h1\b/g) || []).length !== 1) problemas.push(`blog/${rel}: deveria ter exatamente um <h1>`);
+        if (titulo.length > 80) problemas.push(`blog/${rel}: título com ${titulo.length} caracteres`);
+        gravar(rel, pagina);
+    }
+});
+
 // ---------- sitemap.xml e robots.txt ----------
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -265,10 +306,16 @@ ${paginasDoSitemap.map(p => `  <url>
     <lastmod>${hoje}</lastmod>
     <priority>${p.prioridade || '0.5'}</priority>
   </url>`).join('\n')}
+${resultadoBlog.sitemap.map(u => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${u.mod}</lastmod>
+    <priority>${u.pri}</priority>
+  </url>`).join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.join(raiz, 'sitemap.xml'), sitemap, 'utf8');
-fs.writeFileSync(path.join(raiz, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${config.dominio}/sitemap.xml\n`, 'utf8');
+fs.writeFileSync(path.join(raiz, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${config.dominio}/sitemap.xml\n` +
+    (resultadoBlog.pub.length ? `Sitemap: ${config.dominio}/blog/sitemap.xml\n` : ''), 'utf8');
 
 // ---------- sw.js (service worker): pré-cache dos arquivos do site + versão que muda a cada build ----------
 if (!fs.existsSync(path.join(raiz, 'manifest.webmanifest'))) problemas.push('Falta manifest.webmanifest na raiz');
@@ -309,6 +356,8 @@ const tamanhoCss = fs.statSync(path.join(raiz, 'style.css')).size;
 const tamanhoCssMin = fs.statSync(path.join(raiz, 'style.min.css')).size;
 const economiaCss = Math.round((1 - tamanhoCssMin / tamanhoCss) * 100);
 console.log(`Páginas geradas: ${todasAsPaginas.length} (${institucionais.length} institucionais + offline) | sw.js ${versaoSw} (${precache.length} no pré-cache) | versão dos scripts: ${versao} | style.min.css: ${(tamanhoCssMin / 1024).toFixed(1)} KB (${economiaCss}% menor que o style.css) | sitemap.xml e robots.txt atualizados`);
+console.log(`Blog (hoje ${opBlog.hoje}${opBlog.todos ? ', prévia com todos' : ''}): ${resultadoBlog.pub.length} de ${resultadoBlog.total} artigos no ar` +
+    (resultadoBlog.prox && !opBlog.todos ? ` | próximo: ${resultadoBlog.prox.data} ${resultadoBlog.prox.slug}` : '') + ' | agenda interna: /blog/zzzzz/');
 if (problemas.length) {
     console.log('\nATENÇÃO:\n - ' + problemas.join('\n - '));
     process.exitCode = 1;

@@ -1,1 +1,5 @@
 _fonte/node_modules/
+
+# Gerados pelo build (o GitHub Actions gera de novo a cada publicação)
+/blog/
+/_site/

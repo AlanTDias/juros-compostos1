@@ -94,7 +94,7 @@ const abas = [
 // se mudar um endereço lá, mude aqui também (o build.js confere se as duas listas batem).
 function paginaDaAba(id) {
     const aba = abas.find(a => a.id === id);
-    return !aba || aba.pagina === 'index.html' ? './' : aba.pagina;
+    return !aba || aba.pagina === 'index.html' ? '/' : '/' + aba.pagina;
 }
 
 // Ícones das abas: SVG inline (traço herdando a cor do texto via currentColor), sem depender de CDN.
@@ -118,6 +118,7 @@ const ICONES_ABAS = {
     'senha': '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     'porcentagem': '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
     'unidades': '<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>',
+    'blog': '<path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/>',
     'mapa': '<circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5" r="2"/><circle cx="19.5" cy="5" r="2"/><circle cx="4.5" cy="19" r="2"/><circle cx="19.5" cy="19" r="2"/><path d="M6 6.4l3.8 3.6M18 6.4l-3.8 3.6M6 17.6l3.8-3.6M18 17.6l-3.8-3.6"/>',
     'qrcode': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M18 20h3v-3"/>'
 };
@@ -179,9 +180,18 @@ function renderMenuTabs() {
             </a>`).join('')}
         </div>
     `).join('');
+    // Blog: fora da lista de ferramentas (não é uma aba do paginas.json), mas no fim do menu, em grupo próprio
+    const blog = (prefixo, modo, px) => `
+        <div class="menu-grupo">
+            <p class="menu-grupo-titulo">Conteúdo</p>
+            <a href="/blog/" id="${prefixo}blog" class="${classeBaseAba(COR_UNICA_ABAS, modo)}" title="Blog">
+                ${iconeAba('blog', px)}
+                <span class="font-semibold">Blog</span>
+            </a>
+        </div>`;
 
-    if (lateralNav) lateralNav.innerHTML = montar('btn-', 'lateral', 16);
-    if (drawerNav) drawerNav.innerHTML = `<button onclick="closeMobileMenu()" class="self-end text-gray-400 hover:text-gray-100 text-2xl leading-none mb-2" aria-label="Fechar menu">✕</button>` + montar('btn-drawer-', 'drawer', 18);
+    if (lateralNav) lateralNav.innerHTML = montar('btn-', 'lateral', 16) + blog('btn-', 'lateral', 16);
+    if (drawerNav) drawerNav.innerHTML = `<button onclick="closeMobileMenu()" class="self-end text-gray-400 hover:text-gray-100 text-2xl leading-none mb-2" aria-label="Fechar menu">✕</button>` + montar('btn-drawer-', 'drawer', 18) + blog('btn-drawer-', 'drawer', 18);
 }
 
 function toggleMobileMenu() {
@@ -446,7 +456,7 @@ function mostrarToast(texto, opcoes = {}) {
 let confeteAtivo = false;
 
 function lancarConfete(duracaoMs = 3800) {
-    if (confeteAtivo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (confeteAtivo) return;
     confeteAtivo = true;
 
     const canvas = document.createElement('canvas');
@@ -592,7 +602,7 @@ function switchTab(tabId) {
 
     // Aplica estilo ativo à aba selecionada com a cor correta + glow + borda vibrante
     let abaInfo = abas.find(a => a.id === tabId);
-    if (abaInfo) {
+    if (abaInfo || tabId === 'blog') {
         [`btn-${tabId}`, `btn-drawer-${tabId}`].forEach(idBtn => {
             const activeBtn = document.getElementById(idBtn);
             if (!activeBtn) return;
@@ -794,7 +804,6 @@ document.addEventListener('DOMContentLoaded', function () {
 // Exposto fora da IIFE: só atualizarCoresDoFundo (chamado por aplicarTema ao trocar de tema).
 (function () {
     const canvas = document.getElementById('fundo-rede');
-    const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const semBlur = () => document.documentElement.classList.contains('sem-blur');
 
     let pontos = [];
@@ -874,17 +883,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function laco() {
         if (!rodando) return;
         if (!pausado()) {
-            if (!calmo()) {
-                for (let i = 0; i < pontos.length; i++) {
-                    const p = pontos[i];
-                    p.x += p.vx; p.y += p.vy;
-                    if (p.x < 0 || p.x > largura) p.vx *= -1;
-                    if (p.y < 0 || p.y > altura) p.vy *= -1;
-                }
+            for (let i = 0; i < pontos.length; i++) {
+                const p = pontos[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > largura) p.vx *= -1;
+                if (p.y < 0 || p.y > altura) p.vy *= -1;
             }
             desenhaQuadro();
         }
-        if (calmo()) return; // 1 quadro estático: não agenda o próximo
         requestAnimationFrame(laco);
     }
 
@@ -893,18 +899,13 @@ document.addEventListener('DOMContentLoaded', function () {
         lerCores();
         redimensiona();
         desenhaQuadro();
-        if (!calmo()) {
-            rodando = true;
-            requestAnimationFrame(laco);
-        }
+        rodando = true;
+        requestAnimationFrame(laco);
     }
 
     addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => { redimensiona(); if (!rodando) desenhaQuadro(); }, 150);
-    });
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && rodando && calmo()) desenhaQuadro();
     });
 
     if (document.readyState === 'loading') {
@@ -1080,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const icone = document.createElement('img');
         icone.className = 'pwa-icone';
-        icone.src = 'icones/icone-192.png';
+        icone.src = '/icones/icone-192.png';
         icone.alt = '';
         icone.width = 44;
         icone.height = 44;

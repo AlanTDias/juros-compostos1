@@ -2,6 +2,7 @@
   "dominio": "https://www.excalc.com.br",
   "nomeDoSite": "ExCalc",
   "sugestoes": { "accessKey": "" },
+  "legaisAtualizadosEm": "2026-12-03",
   "contato": { "email": "contato@excalc.com.br", "responsavel": "Alan Dias, desenvolvedor independente" },
   "offline": {
     "id": "offline",
@@ -16,7 +17,8 @@
       "titulo": "Sobre | ExCalc",
       "descricao": "Conheça o ExCalc: calculadoras financeiras, ferramentas de PDF, imagem e utilitários gratuitos, sem cadastro, que funcionam direto no navegador.",
       "rotulo": "Sobre",
-      "prioridade": "0.4"
+      "prioridade": "0.4",
+      "scripts": ["unix-sentado.js"]
     },
     {
       "id": "contato",
