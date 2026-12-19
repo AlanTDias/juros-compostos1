@@ -35,7 +35,7 @@
         levantar: { src: 'unix/levantar.webp', w: 160, h: 128, ox: -18.4, desce: 14, vezes: 1, ms: 1583 }
     };
     const DEITADO = ['deitar', 'deitado', 'brincarDeitado', 'levantar'];
-    const PRIMEIRAS = ['sentado', 'parado', 'andando', 'pulo'];   // o resto carrega depois, sem pressa
+    const PRIMEIRAS = ['sentado', 'parado', 'andando', 'pulo', 'deitado', 'levantar'];   // o resto carrega depois, sem pressa
     const BOLA = ['patada', 'bote'];   // as mais pesadas: só quando alguém pega a bolinha
     const VEL = 66.1 * K;          // px/s: o mesmo passo do vídeo, para as patas não patinarem
     const VEL_RAPIDO = VEL * 2;    // o "correndo" é o mesmo andar tocado no dobro da velocidade (um quadro sim, outro não)
@@ -267,13 +267,16 @@ footer{position:relative;margin-top:96px!important}
     function deitarSe() {
         tocar('deitar', () => ficarDeitado(sorteio(6000, 12000), true));
     }
-    function ficarDeitado(ms, podeBrincar) {
+    // espreguicaSempre: na chegada à página ele SEMPRE se espreguiça ao levantar (espera o arquivo baixar, se preciso)
+    function ficarDeitado(ms, podeBrincar, espreguicaSempre) {
         parar(); g.modo = 'deitado'; g.sx = g.sy = 1; g.rot = 0; cena('deitado'); desenhar();
+        const espreguicar = () => tocar('espreguicar', () => ficarEmPe(sorteio(600, 1200), decidir));
         esperar(ms, () => podeBrincar && Math.random() < 0.5 && tem('brincarDeitado')
             ? tocar('brincarDeitado', () => ficarDeitado(sorteio(2500, 5000), false))
-            : levantarSe(() => Math.random() < 0.6 && tem('espreguicar')     // depois de deitar, quase sempre se espreguiça
-                ? tocar('espreguicar', () => ficarEmPe(sorteio(600, 1200), decidir))
-                : sentar()));
+            : levantarSe(() => {
+                if (espreguicaSempre) return carregar('espreguicar').then(() => { if (g.modo === 'levantar') espreguicar(); }, sentar);   // só se nada o interrompeu
+                return Math.random() < 0.6 && tem('espreguicar') ? espreguicar() : sentar();   // depois de deitar, quase sempre se espreguiça
+            }));
     }
     function levantarSe(depoisDisso) { tocar('levantar', depoisDisso); }
     // desce um "degrau" (o próximo texto em negrito abaixo dele) ou, se não houver, pula para o rodapé.
@@ -562,7 +565,6 @@ footer{position:relative;margin-top:96px!important}
         if (emCima && Math.random() < 0.6) return tocar('olharCima', depoisDeOlhar);
     }, 350);
 
-    // atalho só do protótipo, para os testes automáticos forçarem as ações
 
     // Só recomeça se a LARGURA mudar (no celular a barra de endereço muda a altura ao rolar); senão só reajusta o chão
     let espera, larguraAntes = innerWidth;
@@ -596,6 +598,8 @@ footer{position:relative;margin-top:96px!important}
     Promise.all(PRIMEIRAS.map(carregar)).then(() => {
         document.body.appendChild(el);
         reposicionar();
+        carregar('espreguicar').catch(() => { });           // é a primeira cena depois de levantar
+        if (g.modo === 'sentado') ficarDeitado(sorteio(5000, 9000), false, true);   // chega deitado; levanta e se espreguiça
         requestAnimationFrame(aparecer);
         const cc = chao('cartao'), cb = chaosBola()[0];
         b.x = clamp(cc.a - MEIA + 6, cb.a + R, cb.b - R); b.y = cb.y - R; b.chao = 'cartao'; desenharBola();
