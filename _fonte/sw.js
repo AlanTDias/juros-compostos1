@@ -49,7 +49,8 @@ self.addEventListener('fetch', evento => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || HOSTS_IGNORADOS.test(url.hostname)) return;
 
-    if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+    // páginas e dados que mudam todo dia (dados/ibovespa.json) vêm sempre da rede primeiro
+    if (req.mode === 'navigate' || url.pathname.startsWith('/dados/') || (req.headers.get('accept') || '').includes('text/html')) {
         evento.respondWith(redePrimeiro(req));
         return;
     }

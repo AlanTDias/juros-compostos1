@@ -1,7 +1,8 @@
 # Monta o site (com o blog) e publica no GitHub Pages.
-# Roda a cada push na main e todo dia às 9h de Brasília (12:00 UTC), que é quando os artigos
+# Roda a cada push na main, todo dia às 9h de Brasília (12:00 UTC), que é quando os artigos
 # agendados (_fonte/blog/posts/AAAA-MM-DD-*.html) entram no ar. O Pages precisa estar com
 # "Source: GitHub Actions" (build_type = workflow).
+# Também roda de segunda a sexta às 18h30 de Brasília para gravar o fechamento do Ibovespa (dados/ibovespa.json).
 name: Publicar site
 
 on:
@@ -9,6 +10,7 @@ on:
     branches: [main]
   schedule:
     - cron: '0 12 * * *'
+    - cron: '30 21 * * 1-5'   # 18h30 de Brasília, depois do fechamento da bolsa (atualiza o Ibovespa)
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,14 @@ jobs:
 
       - name: Montar o site e o blog
         run: node _fonte/build.js
+
+      - name: Atualizar o Ibovespa da tela inicial
+        run: |
+          if ! node _fonte/ibovespa.js; then
+            echo "::warning::Yahoo Finance falhou; reaproveitando o ibovespa.json que já está no ar."
+            mkdir -p dados
+            curl -sf https://www.excalc.com.br/dados/ibovespa.json -o dados/ibovespa.json || rm -f dados/ibovespa.json
+          fi
 
       - name: Registrar artigos publicados
         run: |

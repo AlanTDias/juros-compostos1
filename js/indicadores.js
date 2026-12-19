@@ -30,9 +30,14 @@ async function fetchMarketIndicators() {
                 console.warn(`Aviso: Não foi possível atualizar ${nome} em tempo real.`);
             }
         };
+        // Pede os 2 últimos e usa o de data mais recente: em dez/2026 o BCB passou a responder "304" vazio ao "ultimos/1"
+        // da série 195 (poupança), o que deixava a poupança sempre como "estimado"; o "ultimos/2" responde normal.
         const bcb = serie => async () => {
-            const dados = await buscarJson(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/1?formato=json`);
-            return dados && dados[0] && dados[0].valor ? parseFloat(dados[0].valor) : NaN;
+            const dados = await buscarJson(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/2?formato=json`);
+            // a ordem da resposta varia (a 195 vem do mais novo para o mais velho), então escolhe pela data
+            const dia = d => { const [dd, mm, aa] = String(d.data).split('/'); return +aa * 10000 + +mm * 100 + +dd; };
+            const ultimo = Array.isArray(dados) && dados.length ? dados.reduce((a, d) => dia(d) > dia(a) ? d : a) : null;
+            return ultimo && ultimo.valor ? parseFloat(ultimo.valor) : NaN;
         };
 
         const cambio = (async () => {

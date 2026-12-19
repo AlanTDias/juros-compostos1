@@ -1,21 +1,22 @@
-const VERSAO = '57297721ba';
+const VERSAO = '91945ee62e';
 const CACHE_ESTATICO = 'excalc-estatico-' + VERSAO;
 const CACHE_PAGINAS = 'excalc-paginas-' + VERSAO;
 const PRECACHE = [
     "/offline.html",
-    "/tailwind.min.css?v=965bbcf3",
-    "/style.min.css?v=fb5511b4",
-    "/js/arquivos.js?v=1cb78305",
-    "/js/core.js?v=1cb78305",
-    "/js/documentos.js?v=1cb78305",
-    "/js/financeiro.js?v=1cb78305",
-    "/js/indicadores.js?v=1cb78305",
-    "/js/mapa.js?v=1cb78305",
-    "/js/mercado.js?v=1cb78305",
-    "/js/midia.js?v=1cb78305",
-    "/js/unix-sentado.js?v=1cb78305",
-    "/js/unix.js?v=1cb78305",
-    "/js/utilitarios.js?v=1cb78305",
+    "/tailwind.min.css?v=ff0928ca",
+    "/style.min.css?v=a5161956",
+    "/js/arquivos.js?v=0cb3c6a1",
+    "/js/core.js?v=0cb3c6a1",
+    "/js/documentos.js?v=0cb3c6a1",
+    "/js/financeiro.js?v=0cb3c6a1",
+    "/js/indicadores.js?v=0cb3c6a1",
+    "/js/mapa.js?v=0cb3c6a1",
+    "/js/mercado.js?v=0cb3c6a1",
+    "/js/midia.js?v=0cb3c6a1",
+    "/js/painel-home.js?v=0cb3c6a1",
+    "/js/unix-sentado.js?v=0cb3c6a1",
+    "/js/unix.js?v=0cb3c6a1",
+    "/js/utilitarios.js?v=0cb3c6a1",
     "/js/lib/chart-4.6.2.umd.min.js",
     "/fontes/inter-latin.woff2",
     "/fontes/jetbrains-mono-latin.woff2",
@@ -90,7 +91,8 @@ self.addEventListener('fetch', evento => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin || HOSTS_IGNORADOS.test(url.hostname)) return;
 
-    if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+    // páginas e dados que mudam todo dia (dados/ibovespa.json) vêm sempre da rede primeiro
+    if (req.mode === 'navigate' || url.pathname.startsWith('/dados/') || (req.headers.get('accept') || '').includes('text/html')) {
         evento.respondWith(redePrimeiro(req));
         return;
     }

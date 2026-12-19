@@ -57,7 +57,7 @@
       "externos": [
         "js/lib/chart-4.6.2.umd.min.js"
       ],
-      "scripts": ["indicadores.js", "mercado.js"]
+      "scripts": ["indicadores.js", "painel-home.js", "mercado.js"]
     },
     {
       "id": "juros-compostos", "calculadora": true,

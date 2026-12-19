@@ -27,7 +27,11 @@
                 </div>
             </div>
 
-            <!-- 📊 PAINEL DE INDICADORES EM TEMPO REAL -->
+            <!-- 📊 FAIXA DE COTAÇÕES (A) + INDICADORES COM TENDÊNCIA (E) + IBOVESPA (B) + JUROS x INFLAÇÃO (C) + QUANTO RENDE (D): js/painel-home.js -->
+            <div id="ph-faixa" class="ph-faixa" hidden aria-label="Cotações e taxas de hoje">
+                <div class="ph-faixa-trilho" id="ph-faixa-trilho"></div>
+            </div>
+
             <section id="indicadores-painel" class="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
                 <div class="flex flex-col md:flex-row md:items-center justify-between pb-3 mb-3 border-b border-gray-700">
                     <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
@@ -36,72 +40,129 @@
                     <span id="indicadores-data" class="text-xs text-gray-400 mt-1 md:mt-0">Carregando data...</span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <span class="block text-xs text-gray-400">Taxa Selic (a.a.)</span>
-                        <span id="ind-selic" class="text-base md:text-lg font-bold text-white">Carregando...</span>
+                <div class="ph-mini-grade">
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">Taxa Selic (a.a.)</span>
+                            <span id="vr-selic" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-selic" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-selic" class="ph-spark"></div>
                     </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <span class="block text-xs text-gray-400">CDI (a.a.)</span>
-                        <span id="ind-cdi" class="text-base md:text-lg font-bold text-white">Carregando...</span>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">CDI (a.a.)</span>
+                            <span id="vr-cdi" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-cdi" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-cdi" class="ph-spark"></div>
                     </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <span class="block text-xs text-gray-400">IPCA (Acumul. 12m)</span>
-                        <span id="ind-ipca" class="text-base md:text-lg font-bold text-white">Carregando...</span>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">IPCA (acumulado 12m)</span>
+                            <span id="vr-ipca" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-ipca" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-ipca" class="ph-spark"></div>
                     </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <span class="block text-xs text-gray-400">Dólar Comercial</span>
-                        <span id="ind-dolar" class="text-base md:text-lg font-bold text-white">Carregando...</span>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">Dólar comercial</span>
+                            <span id="vr-dolar" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-dolar" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-dolar" class="ph-spark"></div>
                     </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 col-span-2 sm:col-span-1">
-                        <span class="block text-xs text-gray-400">Poupança (Nova)</span>
-                        <span id="ind-poupanca" class="text-base md:text-lg font-bold text-white">Carregando...</span>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">Poupança (regra nova)</span>
+                            <span id="vr-poupanca" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-poupanca" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-poupanca" class="ph-spark"></div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">IGP-M (no mês)</span>
+                            <span id="vr-igpm" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-igpm" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-igpm" class="ph-spark"></div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">Desemprego</span>
+                            <span id="vr-desemprego" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-desemprego" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-desemprego" class="ph-spark"></div>
+                    </div>
+                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700 ph-mini">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs text-gray-400">Atividade econômica (IBC-Br)</span>
+                            <span id="vr-ibcbr" class="ph-selo">—</span>
+                        </div>
+                        <span id="ind-ibcbr" class="block text-base font-bold text-white mt-1">Carregando...</span>
+                        <div id="sp-ibcbr" class="ph-spark"></div>
                     </div>
                 </div>
+                <p class="mt-3 text-[11px] text-gray-500">Fontes: Banco Central (séries 432, 4389, 13522, 195, 189, 24369 e 24364) e AwesomeAPI (dólar). Selos: variação em 12 meses (Selic, CDI, IGP-M acumulado, desemprego e IBC-Br), em relação ao mês anterior (IPCA) e em 30 dias (dólar); na poupança, o rendimento do mês.</p>
             </section>
 
-            <!-- 📈 MERCADO EM TEMPO REAL: osciladores de câmbio + IPCA acumulado no ano (js/mercado.js) -->
+            <div class="ph-duas">
+                <!-- B: Ibovespa (dados/ibovespa.json, gravado pela Action às 9h e às 18h30) -->
+                <section id="ph-ibov" class="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+                    <div class="ph-cab">
+                        <div>
+                            <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Ibovespa</h3>
+                            <div class="ph-grande" id="ph-ibov-valor">—</div>
+                            <div class="ph-var" id="ph-ibov-var">Carregando...</div>
+                        </div>
+                        <div class="ph-abas" id="ph-ibov-abas" role="group" aria-label="Período do gráfico">
+                            <button type="button" data-n="22">1M</button><button type="button" data-n="126">6M</button><button type="button" data-n="0" aria-pressed="true">1A</button>
+                        </div>
+                    </div>
+                    <div id="ph-ibov-graf" class="ph-graf"></div>
+                    <div class="ph-stats">
+                        <div><span class="ph-rot">Máxima no período</span><b id="ph-ibov-max">—</b></div>
+                        <div><span class="ph-rot">Mínima no período</span><b id="ph-ibov-min">—</b></div>
+                        <div><span class="ph-rot">Variação no período</span><b id="ph-ibov-per">—</b></div>
+                    </div>
+                    <p class="mt-3 text-[11px] text-gray-500" id="ph-ibov-fonte">Índice da bolsa brasileira (B3), em pontos. Fonte: Yahoo Finance, atualizado após o fechamento do pregão.</p>
+                </section>
+
+                <!-- C: Selic x IPCA e juro real -->
+                <section id="ph-juros" class="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+                    <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Juros x inflação</h3>
+                    <div class="ph-stats ph-stats-topo">
+                        <div><span class="ph-rot">Selic</span><b id="ph-c-selic" class="ph-cor-ac">—</b></div>
+                        <div><span class="ph-rot">IPCA 12 meses</span><b id="ph-c-ipca" class="ph-cor-desce">—</b></div>
+                        <div><span class="ph-rot">Juro real</span><b id="ph-c-real" class="ph-cor-sobe">—</b></div>
+                    </div>
+                    <div id="ph-juros-graf" class="ph-graf"></div>
+                    <div class="ph-leg"><span><i class="ph-cor-ac"></i>Selic meta</span><span><i class="ph-cor-desce"></i>IPCA acumulado em 12 meses</span><span><i class="ph-faixa-real"></i>Juro real</span></div>
+                    <p class="mt-2 text-[11px] text-gray-500">O juro real é o quanto a renda fixa rende acima da inflação: (1 + Selic) ÷ (1 + IPCA) − 1. Fonte: Banco Central, últimos 24 meses.</p>
+                </section>
+            </div>
+
+            <!-- D: quanto rende seu dinheiro hoje -->
+            <section id="ph-rende" class="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-3 mb-3 border-b border-gray-700 gap-1">
+                    <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">Quanto rende seu dinheiro hoje</h3>
+                    <span class="text-xs text-gray-400">Em 12 meses, com as taxas de agora e já sem imposto</span>
+                </div>
+                <div class="ph-rende-topo">
+                    <label for="ph-rende-valor" class="ph-rot">Se você aplicar hoje</label>
+                    <output id="ph-rende-saida" for="ph-rende-valor" class="ph-grande">R$ 1.000,00</output>
+                </div>
+                <input type="range" id="ph-rende-valor" class="ph-range" min="100" max="100000" step="100" value="1000" aria-label="Valor aplicado">
+                <div id="ph-rende-lista" class="ph-rende-lista"></div>
+                <p class="mt-3 text-[11px] text-gray-500">Estimativa por 12 meses (365 dias): IR de 17,5% sobre o ganho no CDB e no Tesouro Selic, taxa de custódia da B3 de 0,20% a.a. no Tesouro, LCI/LCA e poupança isentas. O "ganho real" desconta o IPCA dos últimos 12 meses. Não é recomendação de investimento. <a href="/comparador-de-investimentos.html" class="text-emerald-400 hover:underline">Comparar com prazo e taxas personalizados →</a></p>
+            </section>
+
+            <!-- 🥧 GRÁFICOS DE PIZZA (js/mercado.js): regra 50/30/20, CDB líquido x IR e impostos do iPhone -->
             <section id="mercado-painel" class="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg">
-                <div class="flex flex-col md:flex-row md:items-center justify-between pb-3 mb-3 border-b border-gray-700">
-                    <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                        <span>📈</span> Mercado em Tempo Real
-                    </h3>
-                    <span class="text-xs text-gray-400 mt-1 md:mt-0">Câmbio dos últimos 30 dias</span>
-                </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Dólar / Real</span>
-                            <span id="merc-usdbrl-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-gray-600/50 text-gray-300">—</span>
-                        </div>
-                        <span id="merc-usdbrl-valor" class="block text-base font-bold text-white mt-1 animate-pulse">Carregando...</span>
-                        <div class="h-14 mt-1 relative"><div id="merc-usdbrl-skeleton" class="absolute inset-0 bg-gray-600/40 rounded animate-pulse"></div><canvas id="merc-usdbrl-chart"></canvas></div>
-                    </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Bitcoin</span>
-                            <span id="merc-btc-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-gray-600/50 text-gray-300">—</span>
-                        </div>
-                        <span id="merc-btc-valor" class="block text-base font-bold text-white mt-1 animate-pulse">Carregando...</span>
-                        <div class="h-14 mt-1 relative"><div id="merc-btc-skeleton" class="absolute inset-0 bg-gray-600/40 rounded animate-pulse"></div><canvas id="merc-btc-chart"></canvas></div>
-                    </div>
-                    <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-gray-400">Euro / Dólar</span>
-                            <span id="merc-eurusd-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-gray-600/50 text-gray-300">—</span>
-                        </div>
-                        <span id="merc-eurusd-valor" class="block text-base font-bold text-white mt-1 animate-pulse">Carregando...</span>
-                        <div class="h-14 mt-1 relative"><div id="merc-eurusd-skeleton" class="absolute inset-0 bg-gray-600/40 rounded animate-pulse"></div><canvas id="merc-eurusd-chart"></canvas></div>
-                    </div>
-                </div>
-
-                <div class="mt-3 flex items-center justify-between">
-                    <span id="merc-ipca-total" class="text-xs text-gray-400 animate-pulse">Inflação acumulada no ano (IPCA): calculando...</span>
-                    <p id="merc-ipca-status" class="hidden text-[11px] text-gray-500">Não foi possível buscar o IPCA agora.</p>
-                </div>
-
-                <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-gray-700/50 p-3 rounded-lg border border-gray-700">
                         <span class="block text-xs text-gray-400 mb-2">Regra 50/30/20: para onde deveria ir seu salário</span>
                         <div class="flex items-center gap-3">
@@ -129,7 +190,7 @@
                     </div>
                 </div>
 
-                <p class="mt-2 text-[11px] text-gray-500">Fontes: AwesomeAPI (câmbio) e Banco Central (IPCA, série 433). Cotações de mercado, só para acompanhamento; não é recomendação de investimento.</p>
+                <p class="mt-2 text-[11px] text-gray-500">Fonte do CDI: Banco Central. Só para acompanhamento; não é recomendação de investimento.</p>
             </section>
             <!-- 📘 GUIA EXPLICATIVO DOS INDICADORES ECONÔMICOS -->
             <section class="bg-gray-800 border border-gray-700 rounded-xl p-6 shadow-lg mt-6">
