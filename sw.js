@@ -1,9 +1,9 @@
-const VERSAO = '91945ee62e';
+const VERSAO = '6c20364d9a';
 const CACHE_ESTATICO = 'excalc-estatico-' + VERSAO;
 const CACHE_PAGINAS = 'excalc-paginas-' + VERSAO;
 const PRECACHE = [
     "/offline.html",
-    "/tailwind.min.css?v=ff0928ca",
+    "/tailwind.min.css?v=2c756670",
     "/style.min.css?v=a5161956",
     "/js/arquivos.js?v=0cb3c6a1",
     "/js/core.js?v=0cb3c6a1",
