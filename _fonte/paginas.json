@@ -18,7 +18,7 @@
       "descricao": "Conheça o ExCalc: calculadoras financeiras, ferramentas de PDF, imagem e utilitários gratuitos, sem cadastro, que funcionam direto no navegador.",
       "rotulo": "Sobre",
       "prioridade": "0.4",
-      "scripts": ["unix-sentado.js"]
+      "scripts": ["unix.js"]
     },
     {
       "id": "contato",
