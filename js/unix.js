@@ -1,6 +1,5 @@
 // Unix passeando pela página Sobre (ideia de "pet de área de trabalho", com arte própria do ExCalc).
-// "Chãos": a borda de cima do cartão "Sobre o ExCalc", os títulos do cartão e a borda de baixo dele (degraus) e o rodapé.
-// Ele sobe pelos degraus (pula, se agarra na borda e se puxa) e desce por eles; a bolinha para nos mesmos lugares.
+// "Chãos": a borda de cima do cartão "Sobre o ExCalc", os títulos e negritos do cartão (degraus) e o rodapé.
 // Cenas: sentado, parado, andando, correndo, pulo, espreguiçar, olhar para cima, carinho, virar, deitar/deitado/
 // brincar deitado/levantar e patada/bote na bolinha (essas duas só baixam quando alguém mexe na bolinha).
 // Ele vira para o mouse, segue o cursor pelo chão e brinca com a bolinha (arraste e jogue). Clique/toque nele = carinho. Nunca passa por cima de anúncio. Decorativo: aria-hidden e não lê nada do que o
@@ -31,6 +30,12 @@
                  fases: [750, 1417, 2667, 3083], pata: 97.8, noAr: 1,
                  pesDe: 64, pes: [10.8, 18.7, 27.1, 35.6, 43.1, 48.9, 46.3, 33.2, 17.3, 4.7, 0.5, 0.7],   // pés acima do chão do vídeo (px do arquivo) a partir do quadro pesDe (2º salto)
                  cxs: [0.0, 0.5, 1.1, 1.4, 1.4, 0.9, 0.2, -0.5, -0.8, -0.8, -0.5, 0.0, 0.9, 2.4, 4.6, 7.5, 10.4, 13.0, 14.7, 16.1, 17.6, 19.2, 21.0, 23.1, 26.0, 30.1, 35.3, 40.8, 45.4, 49.2, 52.0, 54.3, 56.2, 57.7, 58.4, 58.6, 58.7, 58.9, 58.8, 58.7, 58.4, 58.3, 58.0, 57.6, 56.9, 56.0, 55.4, 54.8, 54.2, 53.2, 51.9, 50.9, 50.2, 50.1, 50.9, 52.0, 53.0, 53.1, 52.7, 52.3, 52.0, 52.1, 52.3, 52.7, 53.4, 54.1, 54.5, 54.3, 53.1, 44.3, 33.7, 21.7, 15.2, 9.7, 6.4, 5.1, 5.0, 4.9] },   // centro do corpo em cada quadro (rel. ao 1º, px do arquivo), suavizado   // noAr: escala no ar (1 = natural; o +15% pedido foi sobre a imagem travada em 0,854 → dá ≈ o natural)   // pata calibrada na tela (a medida do script pega o queixo). MENOR = gato pendurado MAIS ALTO
+        // descer: vídeo d402e164 (video4/descer3.py v2): agachado olhando para baixo, estica a pata, CAI com gravidade entre
+        // as fases (ms), pousa com as patas da frente e traz as de trás. Base da imagem = chão de BAIXO do vídeo; degrau: px do
+        // arquivo do degrau do vídeo. esc: escala da cena toda (encaixe no parado). centro/centroParado: o CORPO fica parado (centro de massa sem rabo e patas).
+        descer: { src: 'unix/descer.webp', w: 199, h: 135, ox: -19.7, desce: 0.7, vezes: 1, ms: 2375, degrau: 38.8,
+                  pousa: 1667, gravidade: 2000, esc: 0.98, avanca: 500,
+                  centroParado: 5.6, centro: [-10.4, -10.1, -9.6, -9.2, -8.9, -8.4, -7.7, -6.9, -6.6, -6.5, -6.4, -6.2, -6.0, -5.8, -5.5, -5.2, -4.9, -4.7, -4.0, -3.2, -2.6, -2.4, -2.4, -2.5, -2.6, -2.7, -2.0, -1.2, -0.5, -0.4, -0.4, -0.5, -0.6, -0.6, -0.1, 1.5, 3.2, 5.0, 6.3, 7.6, 8.1, 8.0, 7.6, 7.2, 6.8, 6.4, 6.0, 5.4, 4.9, 4.3, 3.7, 3.2, 2.5, 1.3, 0.0, -0.8, -0.9] },   // frente: ponta da frente em cada quadro (px do arquivo, rel. à referência); frenteParado: a do parado   // pousa no quadro 40 (pedido do dono); a queda dura o tempo de cair a altura com essa gravidade (px/s², 0,25–0,5 s) e termina no pouso; avanca: ms em que começa a ir para a frente
         correr: { src: 'unix/correr.webp', w: 201, h: 119, ox: -19.0, desce: 1, vel: 254 },
         espreguicar: { src: 'unix/espreguicar.webp', w: 185, h: 131, ox: -9.0, desce: 1, vezes: 1, ms: 4750 },
         carinho: { src: 'unix/carinho.webp', w: 188, h: 122, ox: -18.4, desce: 1, vezes: 1, ms: 2500 },
@@ -301,7 +306,7 @@ footer{position:relative;margin-top:96px!important}
     }
     // pulo: agacha, sai com o corpo esticado, cai com gravidade e amortece na chegada
     function pularPara(x1, chaoNovo, aoChegar) {
-        virar(x1 >= g.x ? 1 : -1, () => {
+        virar(Math.abs(x1 - g.x) < 2 ? g.dir : x1 >= g.x ? 1 : -1, () => {   // reto (sem andar para o lado): não vira
             parar(); g.modo = 'pulando';
             const meu = ticket, yFim = () => chao(chaoNovo).y;
             const pousar = () => {
@@ -348,12 +353,40 @@ footer{position:relative;margin-top:96px!important}
                         // o CORPO anda num caminho suave de x0 até x1; a imagem desconta o vaivém do gato no vídeo (cxs), senão no
                         // pouso ele ia ~20 px para a frente e voltava de repente
                         const cx = S.cxs[Math.min(S.cxs.length - 1, Math.floor(t / (1000 / 24)))] * K * d;
-                        g.x = x0 + (x1 - x0) * fase(t, tSai, tPousa) - cx;
+                        // lado: 80% no salto, parado enquanto está pendurado, 20% ao se puxar (antes andava o tempo todo = "escorregava")
+                        g.x = x0 + (x1 - x0) * (0.8 * fase(t, tSai, tPendura) + 0.2 * fase(t, tSolta, tPousa)) - cx;
                         el.classList.toggle('unix-p--no-ar', t > tSai + 100 && t < tPousa);
                     }, () => {
                         el.classList.remove('unix-p--no-ar');
                         // o vídeo termina com o rabo erguido; esmaece mais devagar para o rabo do parado não "pular"
                         img.subir.style.transition = 'opacity .35s'; setTimeout(() => { img.subir.style.transition = ''; }, 400);
+                        g.x = x1; g.chao = chaoNovo; g.y = yFim(); g.rot = 0; g.sx = g.sy = 1; cena('parado'); desenhar(); aoChegar();
+                    });
+                });
+                return;
+            }
+            // para baixo (vídeo, qualquer altura): agachado olhando para baixo, estica a pata e CAI (gravidade) até o chão de baixo;
+            // pousa com as patas da frente e traz as de trás. Antes da queda o degrau de cima do vídeo fica no chão atual.
+            if (altura < -30 && tem('descer')) {
+                const S = CENAS.descer, x0 = g.x, y0 = g.y, d = g.dir, tPousa = S.pousa;
+                const queda = Math.min(0.5, Math.max(0.25, Math.sqrt(2 * Math.max(0, yFim() - y0) / S.gravidade))) * 1000, tCai = tPousa - queda;
+                g.sx = g.sy = S.esc; g.rot = 0;
+                reiniciar('descer').then(() => {
+                    if (meu !== ticket) return;
+                    cena('descer'); el.classList.add('unix-p--no-ar'); desenhar();
+                    animar(S.ms - 40, u => {
+                        const t = u * S.ms, gIni = y0 + S.degrau * K * S.esc, q = Math.min(1, Math.max(0, (t - tCai) / (tPousa - tCai)));
+                        // fica no degrau de cima enquanto estica as patas e se inclina para a beirada (indo para a frente);
+                        // cai do quadro 38 ao 40 (quando as patas de trás descem no vídeo) e pousa
+                        g.y = gIni + (yFim() - gIni) * q * q;
+                        const a = Math.min(1, Math.max(0, (t - S.avanca) / (tPousa - S.avanca)));
+                        // a FRENTE do gato fica parada (pedido do dono: ao descer não vai para a frente): desconta o quanto a ponta da
+                        // frente anda no vídeo; no fim coincide com a frente do parado em x1
+                        const cc = S.centro[Math.min(S.centro.length - 1, Math.floor(t / (1000 / 24)))] * S.esc;
+                        g.x = x0 + (x1 - x0) * a * a * (3 - 2 * a) + (S.centroParado - cc) * K * d;
+                    }, () => {
+                        el.classList.remove('unix-p--no-ar');
+                        img.descer.style.transition = 'opacity .35s'; setTimeout(() => { img.descer.style.transition = ''; }, 400);
                         g.x = x1; g.chao = chaoNovo; g.y = yFim(); g.rot = 0; g.sx = g.sy = 1; cena('parado'); desenhar(); aoChegar();
                     });
                 });
@@ -388,13 +421,15 @@ footer{position:relative;margin-top:96px!important}
             .filter(d => d.c.y > g.y + 40 && trecho(d.c, (d.c.a + d.c.b) / 2)).sort((p, q) => p.c.y - q.c.y);
         const prox = abaixo[0];
         let nome, x1;
-        if (prox) { nome = prox.nome; x1 = prox.c.a === prox.c.b ? prox.c.a : sorteio(prox.c.a, prox.c.b); }
+        // desce RETO (pedido do dono: ao descer não pode ir para a frente): chega bem embaixo de onde está; se embaixo não há
+        // chão, primeiro anda até ficar em cima do ponto mais perto que tem e desce reto dali
+        if (prox) { nome = prox.nome; x1 = clamp(g.x, prox.c.a, prox.c.b); }
         else {
             const cr = chao('rodape'), tr = trecho(cr, clamp(g.x, cr.a, cr.b)) || trecho(cr, cr.b);
             if (!tr) return aoTerminar();
-            nome = 'rodape'; x1 = clamp(g.x + g.dir * 50, tr[0], tr[1]);
+            nome = 'rodape'; x1 = clamp(g.x, tr[0], tr[1]);
         }
-        const x0 = clamp(x1 + (x1 >= g.x ? -30 : 30), t[0], t[1]);      // sai da beirada mais perto
+        const x0 = clamp(x1, t[0], t[1]);
         andarAte(x0, () => ficarEmPe(sorteio(250, 600), () => pularPara(x1, nome, () => {
             if (nome === 'rodape' || !direto) return aoTerminar();
             ficarEmPe(sorteio(200, 450), () => descer(aoTerminar, true));
@@ -419,9 +454,10 @@ footer{position:relative;margin-top:96px!important}
         g.subindo = prox.nome !== 'cartao';
         const tp = trecho(prox.c, (prox.c.a + prox.c.b) / 2) || [prox.c.a, prox.c.b];
         // chegada: um pouco à frente de onde ele olha (sem dar meia-volta à toa); se o degrau está perto, pula daqui mesmo
-        let x1 = prox.c.a === prox.c.b ? prox.c.a : clamp(g.x + g.dir * 40, tp[0] + 4, tp[1] - 4);
-        if (prox.c.a !== prox.c.b && Math.abs(x1 - g.x) < 15) x1 = clamp(g.x - g.dir * 40, tp[0] + 4, tp[1] - 4);
-        const x0 = Math.abs(x1 - g.x) <= 120 ? g.x : clamp(x1 + (x1 >= g.x ? -40 : 40), t[0], t[1]);
+        // salta quase reto (pedido do dono: ia muito para a frente): chega ~20 px à frente; mais longe que 30 px, anda antes
+        let x1 = prox.c.a === prox.c.b ? prox.c.a : clamp(g.x + g.dir * 20, tp[0] + 4, tp[1] - 4);
+        if (prox.c.a !== prox.c.b && Math.abs(x1 - g.x) < 8) x1 = clamp(g.x - g.dir * 20, tp[0] + 4, tp[1] - 4);
+        const x0 = Math.abs(x1 - g.x) <= 30 ? g.x : clamp(x1 + (x1 >= g.x ? -20 : 20), t[0], t[1]);
         andarAte(x0, () => ficarEmPe(sorteio(350, 700), () => pularPara(x1, prox.nome, () => {
             if (prox.nome === 'cartao' || !direto) { g.subindo = prox.nome !== 'cartao' && g.subindo; return aoTerminar(); }
             ficarEmPe(sorteio(250, 500), () => subir(aoTerminar, true));
@@ -451,12 +487,12 @@ footer{position:relative;margin-top:96px!important}
         if (g.chao === 'cartao' && r < 0.25 && textos().length)
             return descer(() => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.5 ? sentar() : decidir()));
         if (g.chao === 'cartao' && r < 0.35) {
-            // anda até a ponta direita do cartão e pula para o rodapé
-            return andarAte(t[1], () => ficarEmPe(sorteio(400, 900), () => {
-                const cr = chao('rodape'), f = trecho(cr, Math.min(cr.b, t[1] + 50)) || trecho(cr, cr.b);
-                const destino = f ? Math.min(f[1], Math.max(f[0], t[1] + 50)) : t[1];
-                pularPara(destino, 'rodape', () => ficarEmPe(sorteio(800, 1600), () => sentar()));
-            }));
+            // anda até a ponta direita do cartão (ou até onde há rodapé embaixo) e pula RETO para baixo
+            // (pedido do dono: ao pular para baixo não vai para a frente)
+            const cr = chao('rodape'), f = trecho(cr, clamp(t[1], cr.a, cr.b)) || trecho(cr, cr.b);
+            const destino = f ? clamp(t[1], f[0], f[1]) : t[1], beira = clamp(destino, t[0], t[1]);
+            return andarAte(beira, () => ficarEmPe(sorteio(400, 900), () =>
+                pularPara(destino, 'rodape', () => ficarEmPe(sorteio(800, 1600), () => sentar()))));
         }
         if (g.chao === 'rodape' && r < 0.3 && podeSubir())   // escala o fim do cartão e vai subindo pelos negritos
             return subir(() => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.6 ? sentar() : decidir()), true);
@@ -567,6 +603,7 @@ footer{position:relative;margin-top:96px!important}
     let rastro = [];
     bola.addEventListener('pointerdown', e => {
         e.preventDefault(); bola.setPointerCapture(e.pointerId);
+        bVista = { x: b.x, y: b.y, chao: b.chao };      // o gato continua "vendo" a bolinha onde ela estava até soltar
         b.segura = true; if (bolaAnim) { cancelAnimationFrame(bolaAnim); bolaAnim = null; }
         rastro = [[e.pageX, e.pageY, performance.now()]];
         BOLA.forEach(n => carregar(n).catch(() => { }));
@@ -576,9 +613,11 @@ footer{position:relative;margin-top:96px!important}
         b.x = e.pageX; b.y = e.pageY; b.chao = null; desenharBola();
         rastro.push([e.pageX, e.pageY, performance.now()]); if (rastro.length > 8) rastro.shift();
     });
+    let bVista = null;
+    const bv = () => (b.segura && bVista ? bVista : b);
     const largar = () => {
         if (!b.segura) return;
-        b.segura = false;
+        b.segura = false; bVista = null;
         const fim = rastro[rastro.length - 1], ini = rastro.find(p => fim[2] - p[2] <= 100) || rastro[0];
         const dt = Math.max(0.016, (fim[2] - ini[2]) / 1000);
         if (Math.hypot(fim[0] - rastro[0][0], fim[1] - rastro[0][1]) < 4) { b.vx = (Math.random() < 0.5 ? -1 : 1) * 140; b.vy = -380; }
@@ -603,7 +642,8 @@ footer{position:relative;margin-top:96px!important}
         if (g.modo !== 'sentado') { g.modo = 'parado'; cena('parado'); desenhar(); }
         const olhar = () => {
             if (meu !== ticket) return;
-            if (b.chao && !b.segura) {
+            if (b.segura) return setTimeout(olhar, 120);            // na mão de alguém: espera soltar, sem reagir
+            if (b.chao) {
                 const frente = (b.x - g.x) * g.dir;
                 if (g.modo === 'sentado' && b.chao === g.chao && tem('patada') && frente > ALCANCE * 0.4 && frente < ALCANCE + 14 && Math.abs(b.vx) < 60) return patada('patada');
                 return perseguir();
@@ -616,21 +656,22 @@ footer{position:relative;margin-top:96px!important}
     }
     let trocasBola = 0;   // quantas vezes já subiu/desceu atrás da bolinha nesta brincadeira
     function perseguir() {
-        if (!b.chao || b.segura) return esperarBola();
-        if (b.chao !== g.chao) {
-            const yb = (chaosBola().find(c => c.nome === b.chao) || {}).y;
-            const olhar = () => virar(b.x >= g.x ? 1 : -1, () => ficarEmPe(sorteio(1200, 2000), () => sentar()));
+        const v = bv();                // segurando a bolinha: ele continua indo para onde ela estava (decide só ao soltar)
+        if (!v.chao) return esperarBola();
+        if (v.chao !== g.chao) {
+            const yb = (chaosBola().find(c => c.nome === v.chao) || {}).y;
+            const olhar = () => virar(v.x >= g.x ? 1 : -1, () => ficarEmPe(sorteio(1200, 2000), () => sentar()));
             if (yb === undefined || ++trocasBola > 10) return olhar();
-            if (g.chao === 'cartao' && b.chao === 'rodape') {   // desce atrás dela
+            if (g.chao === 'cartao' && v.chao === 'rodape') {   // desce atrás dela
                 const t = trecho(chao('cartao'), g.x); if (!t) return sentar();
-                const borda = Math.abs(b.x - t[0]) < Math.abs(b.x - t[1]) ? t[0] : t[1];
+                const borda = Math.abs(v.x - t[0]) < Math.abs(v.x - t[1]) ? t[0] : t[1];
                 return andarAte(borda, () => {
-                    const cr = chao('rodape'), tr = trecho(cr, clamp(b.x, cr.a, cr.b)) || [cr.a, cr.b];
-                    const destino = clamp(borda + (b.x > borda ? 60 : -60), tr[0], tr[1]);
+                    const cr = chao('rodape'), tr = trecho(cr, clamp(v.x, cr.a, cr.b)) || [cr.a, cr.b];
+                    const destino = clamp(borda, tr[0], tr[1]);   // desce reto da beirada
                     pularPara(destino, 'rodape', () => ficarEmPe(400, perseguir));
                 }, true);
             }
-            if (ehDegrau(g.chao) && b.chao === 'rodape') return descer(() => ficarEmPe(400, perseguir), true);
+            if (ehDegrau(g.chao) && v.chao === 'rodape') return descer(() => ficarEmPe(400, perseguir), true);
             // bolinha mais abaixo (num degrau): desce um degrau e confere de novo
             if (yb > g.y + 10) return descer(() => ficarEmPe(400, perseguir));
             // bolinha mais acima: sobe um degrau (se der) e confere de novo; não dá para subir: vira para ela e fica olhando
@@ -642,14 +683,16 @@ footer{position:relative;margin-top:96px!important}
         const meu = ticket, marcha = criarMarcha(true); let antes = performance.now();
         const passo = agora => {
             if (meu !== ticket) return;
-            if (!b.chao || b.segura) return esperarBola();
+            const v = bv();
+            if (!v.chao) return esperarBola();
             const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
-            const dir = b.x >= g.x ? 1 : -1;
-            if (dir !== g.dir && Math.abs(b.x - g.x) > 8) return virar(dir, perseguir);
-            const alvo = clamp(b.x - g.dir * ALCANCE, t[0], t[1]);
+            const dir = v.x >= g.x ? 1 : -1;
+            if (dir !== g.dir && Math.abs(v.x - g.x) > 8) return virar(dir, perseguir);
+            const alvo = clamp(v.x - g.dir * ALCANCE, t[0], t[1]);
             const falta = alvo - g.x;
             if (Math.abs(falta) < 1) {
-                if (Math.abs(b.x - g.x) <= ALCANCE + 6) return patada();   // sorteia: patada (senta e bate) ou bote
+                if (b.segura) return esperarBola();                  // chegou e a bolinha está na mão: espera soltar
+                if (Math.abs(v.x - g.x) <= ALCANCE + 6) return patada();   // sorteia: patada (senta e bate) ou bote
                 return ficarEmPe(sorteio(900, 1600), () => sentar());   // bolinha fora do alcance (ex.: perto do título)
             }
             g.x += Math.sign(falta) * Math.min(Math.abs(falta), marcha(agora, falta) * dt);
