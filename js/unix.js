@@ -214,15 +214,16 @@ footer{position:relative;margin-top:96px!important}
         }
         if (nome === 'cartao') {
             const r = cartao.getBoundingClientRect();
-            let ini = r.left + 12;
-            if (titulo) {   // começa depois do fim do TEXTO do título (o h1 ocupa a linha toda)
-                const faixa = document.createRange(); faixa.selectNodeContents(titulo);
-                ini = Math.max(ini, faixa.getBoundingClientRect().right + 16);
-            }
-            return livre({ y: r.top + sy, a: ini + MEIA + sx, b: r.right - 12 - MEIA + sx });
+            return livre({ y: r.top + sy, a: inicioCartao(r) + MEIA + sx, b: r.right - 12 - MEIA + sx });
         }
         const f = rodape.getBoundingClientRect();
         return livre({ y: f.top + sy, a: f.left + 16 + MEIA + sx, b: f.right - 16 - MEIA + sx });
+    }
+    // onde começa o chão do alto do cartão (tela): depois do fim do TEXTO do título (o h1 ocupa a linha toda)
+    function inicioCartao(r) {
+        let ini = r.left + 12;
+        if (titulo) { const faixa = document.createRange(); faixa.selectNodeContents(titulo); ini = Math.max(ini, faixa.getBoundingClientRect().right + 16); }
+        return ini;
     }
     function livre(c) {
         // corta os trechos em que o gato encostaria num anúncio do AdSense
@@ -559,10 +560,11 @@ footer{position:relative;margin-top:96px!important}
         '<circle cx="10" cy="10" r="9.2" fill="none" stroke="#831843" stroke-width=".8"/></svg>';
     const b = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, chao: null, segura: false };
     // a bolinha para nos mesmos lugares em que o gato anda (cartão, rodapé, títulos e a borda de baixo do cartão);
-    // usa a superfície inteira (o gato tem margens; ela não). [0] = cartão, [1] = rodapé, depois os degraus.
+    // usa a superfície inteira (o gato tem margens; ela não), menos o trecho do título no alto do cartão, onde o gato não
+    // anda (ali ela cai para o título de baixo). [0] = cartão, [1] = rodapé, depois os degraus.
     function chaosBola() {
         const r = cartao.getBoundingClientRect(), f = rodape.getBoundingClientRect(), sx = scrollX, sy = scrollY;
-        const lista = [{ nome: 'cartao', y: r.top + sy, a: r.left + sx, b: r.right + sx },
+        const lista = [{ nome: 'cartao', y: r.top + sy, a: inicioCartao(r) + sx, b: r.right + sx },
                        { nome: 'rodape', y: f.top + sy, a: f.left + sx, b: f.right + sx }];
         textos().forEach((e, i) => {
             const fx = document.createRange(); fx.selectNodeContents(e);
@@ -630,8 +632,14 @@ footer{position:relative;margin-top:96px!important}
     // ---------- o gato e a bolinha ----------
     let tentativas = 0;
     const ALCANCE = MEIA * 0.95;         // a bolinha fica na frente do peito
+    let atentoDepois = false;
     function gatoAtento() {
-        if (g.modo === 'pulando' || g.modo === 'carinho') return;
+        if (g.modo === 'pulando' || g.modo === 'carinho') {   // antes ignorava a bolinha (subida/descida duram ~2,5 a 3 s)
+            if (atentoDepois) return;
+            atentoDepois = true;
+            const ver = () => { if (g.modo === 'pulando' || g.modo === 'carinho') return setTimeout(ver, 150); atentoDepois = false; if (!b.segura) gatoAtento(); };
+            return setTimeout(ver, 150);
+        }
         tentativas = 2 + Math.round(Math.random()); trocasBola = 0;
         if (DEITADO.includes(g.modo)) return levantarSe(() => { parar(); g.modo = 'sentado'; cena('sentado'); desenhar(); esperarBola(); });
         esperarBola();
@@ -692,7 +700,7 @@ footer{position:relative;margin-top:96px!important}
             const falta = alvo - g.x;
             if (Math.abs(falta) < 1) {
                 if (b.segura) return esperarBola();                  // chegou e a bolinha está na mão: espera soltar
-                if (Math.abs(v.x - g.x) <= ALCANCE + 6) return patada();   // sorteia: patada (senta e bate) ou bote
+                if (Math.abs(v.x - g.x) <= ALCANCE + 14) return patada();   // +14: na beirada a bolinha pode estar encostada na parede   // sorteia: patada (senta e bate) ou bote
                 return ficarEmPe(sorteio(900, 1600), () => sentar());   // bolinha fora do alcance (ex.: perto do título)
             }
             g.x += Math.sign(falta) * Math.min(Math.abs(falta), marcha(agora, falta) * dt);
