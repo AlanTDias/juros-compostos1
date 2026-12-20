@@ -1,5 +1,6 @@
 // Unix passeando pela página Sobre (ideia de "pet de área de trabalho", com arte própria do ExCalc).
-// "Chãos": a borda de cima do cartão "Sobre o ExCalc", os títulos e negritos do cartão (degraus) e o rodapé.
+// "Chãos": a borda de cima do cartão "Sobre o ExCalc", os títulos do cartão e a borda de baixo dele (degraus) e o rodapé.
+// Ele sobe pelos degraus (pula, se agarra na borda e se puxa) e desce por eles; a bolinha para nos mesmos lugares.
 // Cenas: sentado, parado, andando, correndo, pulo, espreguiçar, olhar para cima, carinho, virar, deitar/deitado/
 // brincar deitado/levantar e patada/bote na bolinha (essas duas só baixam quando alguém mexe na bolinha).
 // Ele vira para o mouse, segue o cursor pelo chão e brinca com a bolinha (arraste e jogue). Clique/toque nele = carinho. Nunca passa por cima de anúncio. Decorativo: aria-hidden e não lê nada do que o
@@ -22,13 +23,22 @@
         andando: { src: 'unix/andando.webp', w: 176, h: 117, ox: -11.9, desce: 1 },
         pulo: { src: 'unix/pulo.webp', w: 176, h: 117, ox: -11.9, desce: 1 },
         rapido: { src: 'unix/andando_rapido.webp', w: 176, h: 117, ox: -11.9, desce: 1 },
+        arrancar: { src: 'unix/arrancar.webp', w: 199, h: 118, ox: -19.0, desce: 1, vezes: 1, ms: 1250, vel: [100, 118, 212, 236] },
+        // subir: o vídeo do pulo INTEIRO numa cena só (video4/salto3.py, câmera fixa, base = chão do vídeo).
+        // fases (ms): sai do chão, fica em pé no ar (patas para cima), 2º salto, pousa. pata: px do arquivo do chão do vídeo
+        // até o alto das patas da frente nessa fase. pes/cxs: ver abaixo.
+        subir: { src: 'unix/subir.webp', w: 223, h: 165, ox: 4.1, desce: 15.7, vezes: 1, ms: 3250, avanco: 4.0,   // 2x (pedido do dono)
+                 fases: [750, 1417, 2667, 3083], pata: 97.8, noAr: 1,
+                 pesDe: 64, pes: [10.8, 18.7, 27.1, 35.6, 43.1, 48.9, 46.3, 33.2, 17.3, 4.7, 0.5, 0.7],   // pés acima do chão do vídeo (px do arquivo) a partir do quadro pesDe (2º salto)
+                 cxs: [0.0, 0.5, 1.1, 1.4, 1.4, 0.9, 0.2, -0.5, -0.8, -0.8, -0.5, 0.0, 0.9, 2.4, 4.6, 7.5, 10.4, 13.0, 14.7, 16.1, 17.6, 19.2, 21.0, 23.1, 26.0, 30.1, 35.3, 40.8, 45.4, 49.2, 52.0, 54.3, 56.2, 57.7, 58.4, 58.6, 58.7, 58.9, 58.8, 58.7, 58.4, 58.3, 58.0, 57.6, 56.9, 56.0, 55.4, 54.8, 54.2, 53.2, 51.9, 50.9, 50.2, 50.1, 50.9, 52.0, 53.0, 53.1, 52.7, 52.3, 52.0, 52.1, 52.3, 52.7, 53.4, 54.1, 54.5, 54.3, 53.1, 44.3, 33.7, 21.7, 15.2, 9.7, 6.4, 5.1, 5.0, 4.9] },   // centro do corpo em cada quadro (rel. ao 1º, px do arquivo), suavizado   // noAr: escala no ar (1 = natural; o +15% pedido foi sobre a imagem travada em 0,854 → dá ≈ o natural)   // pata calibrada na tela (a medida do script pega o queixo). MENOR = gato pendurado MAIS ALTO
+        correr: { src: 'unix/correr.webp', w: 201, h: 119, ox: -19.0, desce: 1, vel: 254 },
         espreguicar: { src: 'unix/espreguicar.webp', w: 185, h: 131, ox: -9.0, desce: 1, vezes: 1, ms: 4750 },
         carinho: { src: 'unix/carinho.webp', w: 188, h: 122, ox: -18.4, desce: 1, vezes: 1, ms: 2500 },
         olharCima: { src: 'unix/olhar_cima.webp', w: 193, h: 124, ox: -19.1, desce: 1, vezes: 1, ms: 2750 },
         // cenas novas (video4/cenas_unix.py). toque: ms até a pata encostar na bolinha. avanco: px do arquivo que o corpo anda.
-        virar: { src: 'unix/virar.webp', w: 139, h: 118, ox: 0.0, desce: 0, vezes: 1, ms: 1250, avanco: 0 },
-        patada: { src: 'unix/patada.webp', w: 202, h: 140, ox: -10.0, desce: 16, vezes: 1, ms: 5250, toque: 1750 },
-        bote: { src: 'unix/bote.webp', w: 221, h: 136, ox: -7.5, desce: 2, vezes: 1, ms: 6333, toque: 3420 },
+        virar: { src: 'unix/virar.webp', w: 234.8, h: 130.4, ox: 11.4, desce: 3.3, vezes: 1, ms: 1583, avanco: -16.3 },   // ≈145 px na tela: o que o dono via (117, travado) × 1,07 × 1,05 × 1,10
+        patada: { src: 'unix/patada.webp', w: 192, h: 133, ox: -9.5, desce: 15, vezes: 1, ms: 5250, toque: 1750 },
+        bote: { src: 'unix/bote.webp', w: 236.0, h: 145.2, ox: -8.0, desce: 2.1, vezes: 1, ms: 6333, toque: 3420 },   // ≈145 px na tela: o que o dono via (117, travado) × 1,13 × 1,10
         deitar: { src: 'unix/deitar.webp', w: 160, h: 128, ox: -18.4, desce: 14, vezes: 1, ms: 3167 },
         deitado: { src: 'unix/deitado.webp', w: 128, h: 79, ox: -7.6, desce: 1 },
         brincarDeitado: { src: 'unix/brincar_deitado.webp', w: 159, h: 89, ox: 4.8, desce: 2, vezes: 1, ms: 5083 },
@@ -38,7 +48,42 @@
     const PRIMEIRAS = ['sentado', 'parado', 'andando', 'pulo', 'deitado', 'levantar'];   // o resto carrega depois, sem pressa
     const BOLA = ['patada', 'bote'];   // as mais pesadas: só quando alguém pega a bolinha
     const VEL = 66.1 * K;          // px/s: o mesmo passo do vídeo, para as patas não patinarem
-    const VEL_RAPIDO = VEL * 2;    // o "correndo" é o mesmo andar tocado no dobro da velocidade (um quadro sim, outro não)
+    const VEL_RAPIDO = VEL * 2;    // reserva: o andar tocado no dobro da velocidade (se a corrida de verdade não carregou)
+    // arrancar/correr: px/s do ARQUIVO medidos no vídeo (pé apoiado no chão); vel do arrancar = curva em 4 pontos (0, 1/3, 2/3, 1)
+    function velArranque(t) {
+        const v = CENAS.arrancar.vel, p = Math.min(2.999, Math.max(0, t) * 3), i = Math.floor(p);
+        return (v[i] + (v[i + 1] - v[i]) * (p - i)) * K;
+    }
+    // troca de passo: anda; se o alvo está longe, arranca (vídeo anda -> corre) e corre; perto do alvo volta a andar
+    function criarMarcha(podeCorrer) {
+        const m = { fase: 'andando', t0: performance.now(), meu: ticket };
+        cena('andando');
+        return (agora, falta) => {
+            const longe = Math.abs(falta), corre = podeCorrer && tem('arrancar') && tem('correr');
+            if (!corre) {      // reserva antiga: andar acelerado
+                const v = podeCorrer && longe > 25 && tem('rapido') ? VEL_RAPIDO : VEL;
+                cena(v === VEL ? 'andando' : 'rapido'); return v;
+            }
+            if (m.fase !== 'andando' && longe < 45) { m.fase = 'andando'; m.t0 = agora; cena('andando'); }
+            if (m.fase === 'andando') {
+                if (longe > 140 && agora - m.t0 > 350) {
+                    m.fase = 'preparando';
+                    reiniciar('arrancar').then(() => {
+                        if (m.meu !== ticket || m.fase !== 'preparando') return;
+                        m.fase = 'arrancar'; m.t0 = performance.now(); cena('arrancar');
+                    });
+                }
+                return VEL;
+            }
+            if (m.fase === 'preparando') return VEL;
+            if (m.fase === 'arrancar') {
+                const t = (agora - m.t0) / CENAS.arrancar.ms;
+                if (t < 1) return velArranque(t);
+                m.fase = 'correr'; cena('correr');
+            }
+            return CENAS.correr.vel * K;
+        };
+    }
     const LARG = 190 * K, ALT = 132 * K, MEIA = 110 * K / 2;      // MEIA: meia largura do corpo (limite das bordas)
 
     const css = document.createElement('style');
@@ -47,7 +92,7 @@ footer{position:relative;margin-top:96px!important}
 .unix-p{position:absolute;left:0;top:0;width:${LARG}px;height:${ALT}px;z-index:30;pointer-events:none;opacity:0;transition:opacity .4s;will-change:transform}
 .unix-p.unix-p--visivel{opacity:1}
 .unix-p-corpo{position:absolute;inset:0;transform-origin:50% 100%}
-.unix-p-corpo img{position:absolute;bottom:0;opacity:0;transition:opacity .14s;pointer-events:none;cursor:pointer;-webkit-user-drag:none;user-select:none}
+.unix-p-corpo img{position:absolute;bottom:0;max-width:none;opacity:0;transition:opacity .14s;pointer-events:none;cursor:pointer;-webkit-user-drag:none;user-select:none}
 .unix-p-corpo img.unix-p--on{opacity:1;pointer-events:auto;transition:none}
 .unix-p-sombra{position:absolute;left:50%;bottom:-3px;width:58%;height:7px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);transition:opacity .2s}
 .unix-p--no-ar .unix-p-sombra{opacity:0}
@@ -136,10 +181,23 @@ footer{position:relative;margin-top:96px!important}
     // ---------- chão ----------
     // "degraus": títulos e textos em negrito do cartão (ele desce por eles até o rodapé)
     function textos() {
-        return [...cartao.querySelectorAll('h2, strong')].filter(e => e.getClientRects().length && e.textContent.trim().length > 3);
+        // só os títulos (pedido do dono: negritos do texto não servem de apoio)
+        return [...cartao.querySelectorAll('h2')].filter(e => e.getClientRects().length && e.textContent.trim().length > 3);
+    }
+    // "rodapé" do cartão: a borda de baixo dele, por dentro (também é degrau)
+    const ehDegrau = n => n[0] === 't' || n === 'linha';
+    // todos os degraus que existem agora (textos em negrito/títulos + a linha do fim do cartão)
+    function degraus() {
+        const d = textos().map((e, i) => ({ nome: 't' + i, c: chao('t' + i) }));
+        d.push({ nome: 'linha', c: chao('linha') });
+        return d;
     }
     function chao(nome) {
         const sx = scrollX, sy = scrollY;
+        if (nome === 'linha') {
+            const r = cartao.getBoundingClientRect();
+            return livre({ y: r.bottom + sy - 2, a: r.left + 12 + MEIA + sx, b: r.right - 12 - MEIA + sx });
+        }
         if (nome[0] === 't') {
             const e = textos()[+nome.slice(1)];
             if (!e) return chao('rodape');
@@ -224,15 +282,16 @@ footer{position:relative;margin-top:96px!important}
         }, () => { g.dir = novaDir; g.sx = 1; g.sy = 1; depoisDisso(); });
     }
     function andarAte(alvo, aoChegar, correndo) {
-        const dir = alvo >= g.x ? 1 : -1, vel = correndo && tem('rapido') ? VEL_RAPIDO : VEL;
+        if (Math.abs(alvo - g.x) < 0.5) return aoChegar();      // já está lá (não vira à toa)
+        const dir = alvo >= g.x ? 1 : -1;
         virar(dir, () => {
-            parar(); g.modo = 'andando'; cena(vel === VEL ? 'andando' : 'rapido');
-            const meu = ticket; let antes = performance.now();
+            parar(); g.modo = 'andando';
+            const meu = ticket, marcha = criarMarcha(correndo); let antes = performance.now();
             const passo = agora => {
                 if (meu !== ticket) return;
                 const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
                 const falta = alvo - g.x;
-                g.x += Math.sign(falta) * Math.min(Math.abs(falta), vel * dt);
+                g.x += Math.sign(falta) * Math.min(Math.abs(falta), marcha(agora, falta) * dt);
                 g.y = chao(g.chao).y; desenhar();
                 if (Math.abs(alvo - g.x) < 0.5) { animando = null; aoChegar(); return; }
                 animando = requestAnimationFrame(passo);
@@ -243,24 +302,65 @@ footer{position:relative;margin-top:96px!important}
     // pulo: agacha, sai com o corpo esticado, cai com gravidade e amortece na chegada
     function pularPara(x1, chaoNovo, aoChegar) {
         virar(x1 >= g.x ? 1 : -1, () => {
-            parar(); g.modo = 'pulando'; cena('parado');
-            animar(170, t => { g.sy = 1 - 0.14 * Math.sin(t * Math.PI / 2); g.sx = 1 + 0.06 * t; }, () => {
-                cena('pulo');
-                const x0 = g.x, y0 = g.y, gravidade = 2600, v0 = 420;
-                const yFim = () => chao(chaoNovo).y;
-                const T = (v0 + Math.sqrt(v0 * v0 + 2 * gravidade * Math.max(0, yFim() - y0))) / gravidade;
+            parar(); g.modo = 'pulando';
+            const meu = ticket, yFim = () => chao(chaoNovo).y;
+            const pousar = () => {
+                g.chao = chaoNovo; g.y = yFim(); g.rot = 0; cena('parado');
+                animar(220, t => { g.sy = 1 - 0.16 * Math.sin(t * Math.PI); g.sx = 1 + 0.08 * Math.sin(t * Math.PI); },
+                    () => { g.sx = g.sy = 1; aoChegar(); });
+            };
+            // voo com gravidade até yAlvo() (para cima: impulso para passar um pouco da altura)
+            const voo = (cenaVoo, gira, yAlvo, aoFim) => {
+                cena(cenaVoo);
+                const x0 = g.x, y0 = g.y, gravidade = 2600, v0 = Math.max(420, Math.sqrt(2 * gravidade * Math.max(0, y0 - yAlvo() + 22)));
+                const T = (v0 + Math.sqrt(v0 * v0 + 2 * gravidade * (yAlvo() - y0))) / gravidade;
                 animar(T * 1000, u => {
                     const t = u * T, vy = -v0 + gravidade * t;
                     g.x = x0 + (x1 - x0) * u;
                     g.y = y0 - v0 * t + gravidade * t * t / 2;
-                    g.rot = Math.max(-22, Math.min(32, vy / 40));
-                    g.sy = 1.07 - 0.07 * u; g.sx = 0.96 + 0.04 * u;
-                }, () => {
-                    g.chao = chaoNovo; g.y = yFim(); g.rot = 0; cena('parado');
-                    animar(220, t => { g.sy = 1 - 0.16 * Math.sin(t * Math.PI); g.sx = 1 + 0.08 * Math.sin(t * Math.PI); },
-                        () => { g.sx = g.sy = 1; aoChegar(); });
+                    g.rot = gira ? Math.max(-22, Math.min(32, vy / 40)) : 0;
+                    g.sy = gira ? 1.07 - 0.07 * u : 1; g.sx = gira ? 0.96 + 0.04 * u : 1;
+                }, aoFim);
+            };
+            // para cima: o vídeo inteiro (olha, agacha, salta, fica pendurado pelas patas da frente na borda, se puxa e pousa).
+            // O script só move o chão da imagem: sobe até "pendurado" durante o salto, fica ali na fase das patas para cima
+            // e vai para o degrau no 2º salto. Degrau baixo (as patas já passam da borda): fica no chão de baixo e só pula.
+            const altura = g.y - yFim();
+            if (altura > 30 && tem('subir')) {
+                const S = CENAS.subir, [tSai, tPendura, tSolta, tPousa] = S.fases, x0 = g.x, y0 = g.y, d = g.dir;
+                const suave = u => u * u * (3 - 2 * u), fase = (t, a, b) => suave(Math.min(1, Math.max(0, (t - a) / (b - a))));
+                g.sx = g.sy = 1; g.rot = 0;
+                reiniciar('subir').then(() => {
+                    if (meu !== ticket) return;
+                    cena('subir'); desenhar();
+                    animar(S.ms - 40, u => {
+                        const t = u * S.ms, yF = yFim();
+                        // tamanho: cresce até noAr durante o 1º salto e volta ao normal no 2º (no chão = tamanho do parado, sem pulo na troca)
+                        const esc = 1 + (S.noAr - 1) * (t < tSolta ? fase(t, tSai, tPendura) : 1 - fase(t, tSolta, tPousa));
+                        g.sx = g.sy = esc;
+                        const yP = Math.min(y0, yF + S.pata * K * S.noAr + AJUSTE_GARRA);
+                        // 2º salto: os PÉS sobem num caminho suave do pendurado até o degrau; a imagem é posta para isso descontando
+                        // o pulinho do vídeo (senão os pés passavam ~12 px por cima do degrau e caíam = "salto" no fim)
+                        const pes = q => { const i = Math.floor(q / (1000 / 24)) - S.pesDe; return (S.pes[i] || 0) * K; };
+                        if (t < tPendura) g.y = y0 + (yP - y0) * fase(t, tSai, tPendura);
+                        else if (t < tSolta) g.y = yP;
+                        else { const f0 = yP - pes(tSolta); g.y = f0 + (yF - f0) * fase(t, tSolta, tPousa) + pes(t); }
+                        // o CORPO anda num caminho suave de x0 até x1; a imagem desconta o vaivém do gato no vídeo (cxs), senão no
+                        // pouso ele ia ~20 px para a frente e voltava de repente
+                        const cx = S.cxs[Math.min(S.cxs.length - 1, Math.floor(t / (1000 / 24)))] * K * d;
+                        g.x = x0 + (x1 - x0) * fase(t, tSai, tPousa) - cx;
+                        el.classList.toggle('unix-p--no-ar', t > tSai + 100 && t < tPousa);
+                    }, () => {
+                        el.classList.remove('unix-p--no-ar');
+                        // o vídeo termina com o rabo erguido; esmaece mais devagar para o rabo do parado não "pular"
+                        img.subir.style.transition = 'opacity .35s'; setTimeout(() => { img.subir.style.transition = ''; }, 400);
+                        g.x = x1; g.chao = chaoNovo; g.y = yFim(); g.rot = 0; g.sx = g.sy = 1; cena('parado'); desenhar(); aoChegar();
+                    });
                 });
-            });
+                return;
+            }
+            cena('parado');
+            animar(170, t => { g.sy = 1 - 0.14 * Math.sin(t * Math.PI / 2); g.sx = 1 + 0.06 * t; }, () => voo('pulo', true, yFim, pousar));
         });
     }
     // deita, fica deitado (às vezes brinca com a pata) e levanta
@@ -282,10 +382,11 @@ footer{position:relative;margin-top:96px!important}
     // desce um "degrau" (o próximo texto em negrito abaixo dele) ou, se não houver, pula para o rodapé.
     // direto = vai descendo até o rodapé sem parar.
     function descer(aoTerminar, direto) {
+        g.subindo = false;
         const t = trecho(chao(g.chao), g.x); if (!t) return reposicionar();
-        const degraus = textos().map((e, i) => ({ nome: 't' + i, c: chao('t' + i) }))
+        const abaixo = degraus()
             .filter(d => d.c.y > g.y + 40 && trecho(d.c, (d.c.a + d.c.b) / 2)).sort((p, q) => p.c.y - q.c.y);
-        const prox = degraus[0];
+        const prox = abaixo[0];
         let nome, x1;
         if (prox) { nome = prox.nome; x1 = prox.c.a === prox.c.b ? prox.c.a : sorteio(prox.c.a, prox.c.b); }
         else {
@@ -298,6 +399,33 @@ footer{position:relative;margin-top:96px!important}
             if (nome === 'rodape' || !direto) return aoTerminar();
             ficarEmPe(sorteio(200, 450), () => descer(aoTerminar, true));
         })), Math.abs(x0 - g.x) > 250);      // longe: vai correndo até a beirada
+    }
+    // sobe um degrau (o mais perto acima, até SUBIDA px) ou, do degrau mais alto, o alto do cartão.
+    // direto = vai subindo até o alto do cartão sem parar.
+    const SUBIDA = 360;   // subida máxima de um degrau (pula, se agarra na borda e se puxa)
+    const AJUSTE_GARRA = 0;   // px de tela: negativo = gato pendurado mais alto
+    function alvoSubida() {
+        const acima = degraus().filter(d => d.c.y < g.y - 30 && g.y - d.c.y <= SUBIDA && trecho(d.c, (d.c.a + d.c.b) / 2))
+            .sort((p, q) => q.c.y - p.c.y);
+        if (acima.length) return acima[0];
+        const cc = chao('cartao');
+        if (g.chao !== 'cartao' && cc.y < g.y - 20 && g.y - cc.y <= SUBIDA && trecho(cc, cc.b)) return { nome: 'cartao', c: cc };
+        return null;
+    }
+    function podeSubir() { return !!alvoSubida(); }
+    function subir(aoTerminar, direto) {
+        const t = trecho(chao(g.chao), g.x), prox = alvoSubida();
+        if (!t || !prox) { g.subindo = false; return aoTerminar(); }
+        g.subindo = prox.nome !== 'cartao';
+        const tp = trecho(prox.c, (prox.c.a + prox.c.b) / 2) || [prox.c.a, prox.c.b];
+        // chegada: um pouco à frente de onde ele olha (sem dar meia-volta à toa); se o degrau está perto, pula daqui mesmo
+        let x1 = prox.c.a === prox.c.b ? prox.c.a : clamp(g.x + g.dir * 40, tp[0] + 4, tp[1] - 4);
+        if (prox.c.a !== prox.c.b && Math.abs(x1 - g.x) < 15) x1 = clamp(g.x - g.dir * 40, tp[0] + 4, tp[1] - 4);
+        const x0 = Math.abs(x1 - g.x) <= 120 ? g.x : clamp(x1 + (x1 >= g.x ? -40 : 40), t[0], t[1]);
+        andarAte(x0, () => ficarEmPe(sorteio(350, 700), () => pularPara(x1, prox.nome, () => {
+            if (prox.nome === 'cartao' || !direto) { g.subindo = prox.nome !== 'cartao' && g.subindo; return aoTerminar(); }
+            ficarEmPe(sorteio(250, 500), () => subir(aoTerminar, true));
+        })), Math.abs(x0 - g.x) > 250);
     }
     function sumir(aoSumir) { el.classList.remove('unix-p--visivel'); esperar(450, aoSumir); }
     function aparecer() { el.classList.add('unix-p--visivel'); }
@@ -315,9 +443,11 @@ footer{position:relative;margin-top:96px!important}
         }
         if (b.chao === g.chao && Math.random() < 0.25) { tentativas = 1 + Math.round(Math.random()); return perseguir(); }
         const r = Math.random();
-        if (g.chao[0] === 't')      // num degrau: quase sempre continua descendo; às vezes senta ali um pouco
-            return r < 0.75 ? descer(() => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.5 ? sentar() : decidir()))
-                : sentar(sorteio(3000, 6000));
+        if (ehDegrau(g.chao)) {     // num degrau: segue para onde estava indo (subindo ou descendo); às vezes senta ali um pouco
+            const depois = () => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.5 ? sentar() : decidir());
+            if (r < 0.75) return g.subindo ? subir(depois) : descer(depois);
+            return sentar(sorteio(3000, 6000));
+        }
         if (g.chao === 'cartao' && r < 0.25 && textos().length)
             return descer(() => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.5 ? sentar() : decidir()));
         if (g.chao === 'cartao' && r < 0.35) {
@@ -328,7 +458,9 @@ footer{position:relative;margin-top:96px!important}
                 pularPara(destino, 'rodape', () => ficarEmPe(sorteio(800, 1600), () => sentar()));
             }));
         }
-        if (g.chao === 'rodape' && r < 0.3) {
+        if (g.chao === 'rodape' && r < 0.3 && podeSubir())   // escala o fim do cartão e vai subindo pelos negritos
+            return subir(() => ficarEmPe(sorteio(500, 1200), () => Math.random() < 0.6 ? sentar() : decidir()), true);
+        if (g.chao === 'rodape' && r < 0.45) {
             // sai pelo canto direito do rodapé e reaparece entrando pela ponta direita do cartão
             return andarAte(t[1], () => sumir(() => esperar(sorteio(2500, 5000), () => {
                 const cc = chao('cartao'), tc = trecho(cc, cc.b);
@@ -390,10 +522,19 @@ footer{position:relative;margin-top:96px!important}
         '<path d="M3 7c4-2 10-2 14 1M2.5 11c5-2 11-1.5 15 1.5M5 16.5c3-3 8-4 11-3M7 2.6c-1 4 0 10 4 15.6M12.5 2c-2 4-2 9 1 15" fill="none" stroke="#9d174d" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>' +
         '<circle cx="10" cy="10" r="9.2" fill="none" stroke="#831843" stroke-width=".8"/></svg>';
     const b = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, chao: null, segura: false };
-    function chaosBola() {     // a bolinha usa o chão inteiro (o gato tem margens; ela não)
-        const r = cartao.getBoundingClientRect(), f = rodape.getBoundingClientRect();
-        return [{ nome: 'cartao', y: r.top + scrollY, a: r.left + scrollX, b: r.right + scrollX },
-                { nome: 'rodape', y: f.top + scrollY, a: f.left + scrollX, b: f.right + scrollX }];
+    // a bolinha para nos mesmos lugares em que o gato anda (cartão, rodapé, títulos e a borda de baixo do cartão);
+    // usa a superfície inteira (o gato tem margens; ela não). [0] = cartão, [1] = rodapé, depois os degraus.
+    function chaosBola() {
+        const r = cartao.getBoundingClientRect(), f = rodape.getBoundingClientRect(), sx = scrollX, sy = scrollY;
+        const lista = [{ nome: 'cartao', y: r.top + sy, a: r.left + sx, b: r.right + sx },
+                       { nome: 'rodape', y: f.top + sy, a: f.left + sx, b: f.right + sx }];
+        textos().forEach((e, i) => {
+            const fx = document.createRange(); fx.selectNodeContents(e);
+            const t = fx.getClientRects()[0]; if (!t) return;
+            lista.push({ nome: 't' + i, y: t.top + sy + t.height * 0.2, a: t.left + sx, b: t.right + sx });   // alto das letras, igual ao gato
+        });
+        lista.push({ nome: 'linha', y: r.bottom + sy - 2, a: r.left + 12 + sx, b: r.right - 12 + sx });
+        return lista;
     }
     function desenharBola() { bola.style.transform = `translate(${(b.x - R).toFixed(1)}px, ${(b.y - R).toFixed(1)}px) rotate(${b.rot.toFixed(0)}deg)`; }
     let bolaAnim = null, bolaAntes = 0;
@@ -452,7 +593,7 @@ footer{position:relative;margin-top:96px!important}
     const ALCANCE = MEIA * 0.95;         // a bolinha fica na frente do peito
     function gatoAtento() {
         if (g.modo === 'pulando' || g.modo === 'carinho') return;
-        tentativas = 2 + Math.round(Math.random());
+        tentativas = 2 + Math.round(Math.random()); trocasBola = 0;
         if (DEITADO.includes(g.modo)) return levantarSe(() => { parar(); g.modo = 'sentado'; cena('sentado'); desenhar(); esperarBola(); });
         esperarBola();
     }
@@ -464,7 +605,7 @@ footer{position:relative;margin-top:96px!important}
             if (meu !== ticket) return;
             if (b.chao && !b.segura) {
                 const frente = (b.x - g.x) * g.dir;
-                if (g.modo === 'sentado' && tem('patada') && frente > ALCANCE * 0.4 && frente < ALCANCE + 14 && Math.abs(b.vx) < 60) return patada('patada');
+                if (g.modo === 'sentado' && b.chao === g.chao && tem('patada') && frente > ALCANCE * 0.4 && frente < ALCANCE + 14 && Math.abs(b.vx) < 60) return patada('patada');
                 return perseguir();
             }
             const dir = b.x >= g.x ? 1 : -1;
@@ -473,9 +614,13 @@ footer{position:relative;margin-top:96px!important}
         };
         olhar();
     }
+    let trocasBola = 0;   // quantas vezes já subiu/desceu atrás da bolinha nesta brincadeira
     function perseguir() {
         if (!b.chao || b.segura) return esperarBola();
         if (b.chao !== g.chao) {
+            const yb = (chaosBola().find(c => c.nome === b.chao) || {}).y;
+            const olhar = () => virar(b.x >= g.x ? 1 : -1, () => ficarEmPe(sorteio(1200, 2000), () => sentar()));
+            if (yb === undefined || ++trocasBola > 10) return olhar();
             if (g.chao === 'cartao' && b.chao === 'rodape') {   // desce atrás dela
                 const t = trecho(chao('cartao'), g.x); if (!t) return sentar();
                 const borda = Math.abs(b.x - t[0]) < Math.abs(b.x - t[1]) ? t[0] : t[1];
@@ -485,13 +630,16 @@ footer{position:relative;margin-top:96px!important}
                     pularPara(destino, 'rodape', () => ficarEmPe(400, perseguir));
                 }, true);
             }
-            if (g.chao[0] === 't' && b.chao === 'rodape') return descer(() => ficarEmPe(400, perseguir), true);
-            // bolinha lá em cima e o gato no rodapé: vira para ela e fica olhando
-            return virar(b.x >= g.x ? 1 : -1, () => ficarEmPe(sorteio(1200, 2000), () => sentar()));
+            if (ehDegrau(g.chao) && b.chao === 'rodape') return descer(() => ficarEmPe(400, perseguir), true);
+            // bolinha mais abaixo (num degrau): desce um degrau e confere de novo
+            if (yb > g.y + 10) return descer(() => ficarEmPe(400, perseguir));
+            // bolinha mais acima: sobe um degrau (se der) e confere de novo; não dá para subir: vira para ela e fica olhando
+            if (podeSubir()) return subir(() => ficarEmPe(400, perseguir));
+            return olhar();
         }
         const t = trecho(chao(g.chao), g.x); if (!t) return sentar();
         parar(); g.modo = 'brincando';
-        const meu = ticket; let antes = performance.now();
+        const meu = ticket, marcha = criarMarcha(true); let antes = performance.now();
         const passo = agora => {
             if (meu !== ticket) return;
             if (!b.chao || b.segura) return esperarBola();
@@ -504,8 +652,7 @@ footer{position:relative;margin-top:96px!important}
                 if (Math.abs(b.x - g.x) <= ALCANCE + 6) return patada();   // sorteia: patada (senta e bate) ou bote
                 return ficarEmPe(sorteio(900, 1600), () => sentar());   // bolinha fora do alcance (ex.: perto do título)
             }
-            cena(Math.abs(falta) > 25 && tem('rapido') ? 'rapido' : 'andando');
-            g.x += Math.sign(falta) * Math.min(Math.abs(falta), (g.cena === 'rapido' ? VEL_RAPIDO : VEL) * dt);
+            g.x += Math.sign(falta) * Math.min(Math.abs(falta), marcha(agora, falta) * dt);
             g.y = chao(g.chao).y; desenhar();
             animando = requestAnimationFrame(passo);
         };
@@ -517,7 +664,7 @@ footer{position:relative;margin-top:96px!important}
         if (opcoes.length) {
             const nome = qual || opcoes[Math.floor(Math.random() * opcoes.length)];
             const empurrar = () => {
-                if (b.segura || !b.chao || Math.abs(b.x - g.x) > ALCANCE + 30) return;   // a bolinha saiu dali
+                if (b.segura || b.chao !== g.chao || Math.abs(b.x - g.x) > ALCANCE + 30) return;   // a bolinha saiu dali
                 b.vx = g.dir * sorteio(260, 480); b.vy = -sorteio(140, 320); b.chao = null; soltarBola();
             };
             return tocar(nome, () => {
@@ -530,7 +677,7 @@ footer{position:relative;margin-top:96px!important}
         }
         parar(); g.modo = 'brincando'; cena('parado');
         animar(180, t => { g.sy = 1 - 0.09 * Math.sin(t * Math.PI); g.sx = 1 + 0.06 * Math.sin(t * Math.PI); }, () => {
-            b.vx = g.dir * sorteio(260, 480); b.vy = -sorteio(140, 320); b.chao = null; soltarBola();
+            if (!b.segura && b.chao === g.chao && Math.abs(b.x - g.x) <= ALCANCE + 30) { b.vx = g.dir * sorteio(260, 480); b.vy = -sorteio(140, 320); b.chao = null; soltarBola(); }
             tentativas--;
             if (tentativas > 0) esperar(sorteio(300, 700), esperarBola);
             else ficarEmPe(sorteio(900, 1600), () => sentar());
@@ -564,6 +711,7 @@ footer{position:relative;margin-top:96px!important}
         if (dir !== g.dir && Math.abs(dx) > 20) return virar(dir, () => emCima ? tocar('olharCima', depoisDeOlhar) : depoisDeOlhar());
         if (emCima && Math.random() < 0.6) return tocar('olharCima', depoisDeOlhar);
     }, 350);
+
 
 
     // Só recomeça se a LARGURA mudar (no celular a barra de endereço muda a altura ao rolar); senão só reajusta o chão
@@ -601,7 +749,7 @@ footer{position:relative;margin-top:96px!important}
         carregar('espreguicar').catch(() => { });           // é a primeira cena depois de levantar
         if (g.modo === 'sentado') ficarDeitado(sorteio(5000, 9000), false, true);   // chega deitado; levanta e se espreguiça
         requestAnimationFrame(aparecer);
-        const cc = chao('cartao'), cb = chaosBola()[0];
+        const cc = chao('cartao'), cb = chaosBola().find(c => c.nome === 'cartao');
         b.x = clamp(cc.a - MEIA + 6, cb.a + R, cb.b - R); b.y = cb.y - R; b.chao = 'cartao'; desenharBola();
         document.body.appendChild(bola);
         requestAnimationFrame(() => bola.classList.add('unix-p--visivel'));
