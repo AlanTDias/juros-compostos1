@@ -1,21 +1,21 @@
-const VERSAO = 'afac39eadf';
+const VERSAO = 'cde4897b7a';
 const CACHE_ESTATICO = 'excalc-estatico-' + VERSAO;
 const CACHE_PAGINAS = 'excalc-paginas-' + VERSAO;
 const PRECACHE = [
     "/offline.html",
     "/tailwind.min.css?v=a4d93c32",
     "/style.min.css?v=a5161956",
-    "/js/arquivos.js?v=79301518",
-    "/js/core.js?v=79301518",
-    "/js/documentos.js?v=79301518",
-    "/js/financeiro.js?v=79301518",
-    "/js/indicadores.js?v=79301518",
-    "/js/mapa.js?v=79301518",
-    "/js/mercado.js?v=79301518",
-    "/js/midia.js?v=79301518",
-    "/js/painel-home.js?v=79301518",
-    "/js/unix.js?v=79301518",
-    "/js/utilitarios.js?v=79301518",
+    "/js/arquivos.js?v=b17883f5",
+    "/js/core.js?v=b17883f5",
+    "/js/documentos.js?v=b17883f5",
+    "/js/financeiro.js?v=b17883f5",
+    "/js/indicadores.js?v=b17883f5",
+    "/js/mapa.js?v=b17883f5",
+    "/js/mercado.js?v=b17883f5",
+    "/js/midia.js?v=b17883f5",
+    "/js/painel-home.js?v=b17883f5",
+    "/js/unix.js?v=b17883f5",
+    "/js/utilitarios.js?v=b17883f5",
     "/js/lib/chart-4.6.2.umd.min.js",
     "/fontes/inter-latin.woff2",
     "/fontes/jetbrains-mono-latin.woff2",

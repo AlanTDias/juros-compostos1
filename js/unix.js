@@ -7,7 +7,6 @@
 (function () {
     'use strict';
     const cartao = document.querySelector('#tab-sobre > div.bg-gray-800');
-    const titulo = document.querySelector('#tab-sobre > h1');
     const rodape = document.querySelector('footer');
     if (!cartao || !rodape || window.innerWidth < 360 || !window.fetch || !window.URL) return;
 
@@ -219,12 +218,8 @@ footer{position:relative;margin-top:96px!important}
         const f = rodape.getBoundingClientRect();
         return livre({ y: f.top + sy, a: f.left + 16 + MEIA + sx, b: f.right - 16 - MEIA + sx });
     }
-    // onde começa o chão do alto do cartão (tela): depois do fim do TEXTO do título (o h1 ocupa a linha toda)
-    function inicioCartao(r) {
-        let ini = r.left + 12;
-        if (titulo) { const faixa = document.createRange(); faixa.selectNodeContents(titulo); ini = Math.max(ini, faixa.getBoundingClientRect().right + 16); }
-        return ini;
-    }
+    // onde começa o chão do alto do cartão (tela): a borda inteira, inclusive embaixo do título (pedido do dono)
+    function inicioCartao(r) { return r.left + 12; }
     function livre(c) {
         // corta os trechos em que o gato encostaria num anúncio do AdSense
         const anuncios = [...document.querySelectorAll('ins.adsbygoogle, iframe[id^="aswift"], iframe[src*="googlesyndication"], div[id^="google_ads"]')]
@@ -560,8 +555,7 @@ footer{position:relative;margin-top:96px!important}
         '<circle cx="10" cy="10" r="9.2" fill="none" stroke="#831843" stroke-width=".8"/></svg>';
     const b = { x: 0, y: 0, vx: 0, vy: 0, rot: 0, chao: null, segura: false };
     // a bolinha para nos mesmos lugares em que o gato anda (cartão, rodapé, títulos e a borda de baixo do cartão);
-    // usa a superfície inteira (o gato tem margens; ela não), menos o trecho do título no alto do cartão, onde o gato não
-    // anda (ali ela cai para o título de baixo). [0] = cartão, [1] = rodapé, depois os degraus.
+    // usa a superfície inteira (o gato tem margens; ela não). [0] = cartão, [1] = rodapé, depois os degraus.
     function chaosBola() {
         const r = cartao.getBoundingClientRect(), f = rodape.getBoundingClientRect(), sx = scrollX, sy = scrollY;
         const lista = [{ nome: 'cartao', y: r.top + sy, a: inicioCartao(r) + sx, b: r.right + sx },
